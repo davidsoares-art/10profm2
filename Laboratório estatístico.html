@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratório Estatístico - Módulo 2</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- QRCode.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- MathJax -->
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']]
+        }
+      };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: system-ui, -apple-system, sans-serif; }
+        .step-card { border: 1px solid #30363d; background-color: #161b22; }
+        .qr-box img, .qr-box canvas { margin: 0 auto; border-radius: 0.5rem; border: 4px solid white; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto space-y-6">
+        
+        <!-- CABEÇALHO DO PAR + GUARDAR / CARREGAR JSON -->
+        <header class="step-card p-6 rounded-xl border-l-4 border-l-blue-500 flex justify-between items-center flex-wrap gap-4">
+            <div class="space-y-1">
+                <span class="text-xs uppercase tracking-wider text-blue-400 font-bold">Módulo 2: Estatística Prática</span>
+                <h1 class="text-2xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="text-blue-400"></i> Projeto Estatístico Autónomo (Em Par)
+                </h1>
+                <p class="text-xs text-gray-400">4 Estudos Estatísticos • Mentimeter Próprio • Análise & Infográfico</p>
+            </div>
+            
+            <!-- Identificação do Par & Guardar / Carregar JSON -->
+            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-3 w-full sm:w-auto">
+                <div class="bg-gray-900 p-2.5 rounded-lg border border-gray-700 space-y-1 w-full sm:w-64">
+                    <label class="block text-[10px] uppercase font-bold text-gray-400">Identificação do Par / Turma:</label>
+                    <input type="text" id="header-grupo-nome" placeholder="Ex: João e Tiago - 10º TDS" class="w-full bg-gray-800 border border-gray-600 rounded p-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="flex gap-2 w-full sm:w-auto">
+                    <button onclick="exportarRelatorioJSON()" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-500 text-white font-bold p-2.5 rounded-lg text-xs flex items-center justify-center gap-2 transition border border-emerald-500 shadow-md">
+                        <i data-lucide="save" class="w-4 h-4"></i> Guardar JSON
+                    </button>
+
+                    <button onclick="ativarImportarJSON()" class="flex-1 sm:flex-initial bg-blue-600 hover:bg-blue-500 text-white font-bold p-2.5 rounded-lg text-xs flex items-center justify-center gap-2 transition border border-blue-500 shadow-md">
+                        <i data-lucide="folder-open" class="w-4 h-4"></i> Carregar JSON
+                    </button>
+                    <input type="file" id="input-importar-json" accept=".json,application/json" class="hidden" onchange="importarRelatorioJSON(event)">
+                </div>
+            </div>
+        </header>
+
+        <!-- Indicador de Navegação em 5 Etapas -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs font-semibold">
+            <button onclick="irParaFase(1)" id="badge-1" class="p-2.5 rounded bg-blue-900/50 text-blue-300 border border-blue-500 hover:bg-blue-800/40 transition">1. Objetivos & Amostra</button>
+            <button onclick="irParaFase(2)" id="badge-2" class="p-2.5 rounded bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 transition">2. Criar Mentimeter</button>
+            <button onclick="irParaFase(3)" id="badge-3" class="p-2.5 rounded bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 transition">3. Tabelas & Gráficos</button>
+            <button onclick="irParaFase(4)" id="badge-4" class="p-2.5 rounded bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 transition">4. Medidas & Análise</button>
+            <button onclick="irParaFase(5)" id="badge-5" class="col-span-2 sm:col-span-1 p-2.5 rounded bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 transition">5. Infográfico Final</button>
+        </div>
+
+        <!-- =====================================================================
+             FASE 1: ESCOLHA DOS OBJETIVOS (4 ESTUDOS) + AMOSTRAGEM NO FINAL
+        ====================================================================== -->
+        <section id="fase-1" class="step-card p-6 rounded-xl space-y-6">
+            <div class="border-b border-gray-800 pb-4 space-y-3">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm">1</span>
+                    Fase 1: Planeamento dos 4 Estudos Estatísticos
+                </h2>
+                <div class="bg-blue-950/40 border border-blue-800/60 p-4 rounded-lg text-xs text-blue-100 space-y-1">
+                    <p class="font-bold text-blue-300 text-sm flex items-center gap-2">
+                        <i data-lucide="info" class="w-4 h-4"></i> Missão do Par:
+                    </p>
+                    <p>Cada par terá de realizar <strong>4 estudos estatísticos distintos</strong> sobre a turma — <strong>um estudo para cada tipo de variável</strong> (Qualitativa Nominal, Qualitativa Ordinal, Quantitativa Discreta e Quantitativa Contínua). Na fase seguinte, vão criar o vosso próprio Mentimeter com estas 4 perguntas para os colegas responderem!</p>
+                </div>
+            </div>
+
+            <!-- 1.1 Qualitativa Nominal -->
+            <div class="bg-gray-900/60 p-5 rounded-lg border border-gray-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                    <h3 class="text-sm font-bold text-blue-400 flex items-center gap-2">
+                        <i data-lucide="tag"></i> Estudo 1: Variável Qualitativa Nominal
+                    </h3>
+                    <span class="text-[10px] bg-blue-950 text-blue-300 px-2 py-0.5 rounded border border-blue-800">Categorias sem Ordem Natural</span>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">População / Amostra Inquirida:</label>
+                        <input type="text" value="Alunos da Turma" readonly class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-gray-300 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Parâmetro de Interesse Alvo:</label>
+                        <select id="estudo-a-parametro" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Moda">Moda ($M_o$) — Categoria mais frequente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 p-3 rounded border border-gray-800 text-xs space-y-1">
+                    <p class="font-semibold text-yellow-400">Verificação de Validação:</p>
+                    <p class="text-gray-400">As modalidades desta variável aceitam uma ordenação lógica ou hierarquia?</p>
+                    <div class="flex gap-4 pt-1 text-gray-300">
+                        <label><input type="radio" name="valid-a" value="nao" checked> Não (Sem ordem $\rightarrow$ Nominal ✓)</label>
+                        <label><input type="radio" name="valid-a" value="sim"> Sim (Atenção: Se tem ordem é Ordinal!)</label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Pergunta-Alvo (Com População e Parâmetro):</label>
+                        <input type="text" id="estudo-a-pergunta" placeholder="Ex: Qual a rede social preferida (moda) dos alunos da turma?" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-blue-400 mb-1 font-semibold">Questão Individual para o Mentimeter:</label>
+                        <input type="text" id="estudo-a-pergunta-ind" placeholder="Ex: Qual a tua rede social preferida?" class="w-full bg-gray-800 border border-blue-600/60 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Fonte da Variável:</label>
+                        <select id="estudo-a-fonte" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Simples">Variável Simples (Dado direto)</option>
+                            <option value="Derivada">Variável Derivada (Estimativa/Síntese)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Modalidades Possíveis (separadas por vírgula):</label>
+                        <input type="text" id="estudo-a-modalidades" placeholder="Ex: Instagram, TikTok, YouTube, Outra" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.2 Qualitativa Ordinal -->
+            <div class="bg-gray-900/60 p-5 rounded-lg border border-gray-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                    <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                        <i data-lucide="arrow-up-narrow-wide"></i> Estudo 2: Variável Qualitativa Ordinal
+                    </h3>
+                    <span class="text-[10px] bg-emerald-950 text-emerald-300 px-2 py-0.5 rounded border border-emerald-800">Categorias com Ordem / Hierarquia</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">População / Amostra Inquirida:</label>
+                        <input type="text" value="Alunos da Turma" readonly class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-gray-300 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Parâmetro de Interesse Alvo:</label>
+                        <select id="estudo-b-parametro" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Moda">Moda ($M_o$) — Opção mais votada</option>
+                            <option value="Mediana">Mediana ($M_e$) — Posição central da ordem</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 p-3 rounded border border-gray-800 text-xs space-y-1">
+                    <p class="font-semibold text-yellow-400">Verificação de Validação:</p>
+                    <p class="text-gray-400">As opções de resposta têm uma ordem natural de intensidade ou nível?</p>
+                    <div class="flex gap-4 pt-1 text-gray-300">
+                        <label><input type="radio" name="valid-b" value="sim" checked> Sim (Ex: Mau, Médio, Bom $\rightarrow$ Ordinal ✓)</label>
+                        <label><input type="radio" name="valid-b" value="nao"> Não (Se não tem ordem é Nominal!)</label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Pergunta-Alvo (Com População e Parâmetro):</label>
+                        <input type="text" id="estudo-b-pergunta" placeholder="Ex: Qual o nível de satisfação mais frequente (moda) dos alunos com a escola?" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-emerald-400 mb-1 font-semibold">Questão Individual para o Mentimeter:</label>
+                        <input type="text" id="estudo-b-pergunta-ind" placeholder="Ex: Qual é o teu nível de satisfação com a escola?" class="w-full bg-gray-800 border border-emerald-600/60 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Fonte da Variável:</label>
+                        <select id="estudo-b-fonte" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Simples">Variável Simples (Dado direto)</option>
+                            <option value="Derivada">Variável Derivada (Estimativa/Síntese)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Modalidades Ordenadas (separadas por vírgula):</label>
+                        <input type="text" id="estudo-b-modalidades" placeholder="Ex: Insatisfeito, Pouco Satisfeito, Satisfeito, Muito Satisfeito" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.3 Quantitativa Discreta -->
+            <div class="bg-gray-900/60 p-5 rounded-lg border border-gray-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                    <h3 class="text-sm font-bold text-purple-400 flex items-center gap-2">
+                        <i data-lucide="binary"></i> Estudo 3: Variável Quantitativa Discreta
+                    </h3>
+                    <span class="text-[10px] bg-purple-950 text-purple-300 px-2 py-0.5 rounded border border-purple-800">Contagens / Números Isolados</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">População / Amostra Inquirida:</label>
+                        <input type="text" value="Alunos da Turma" readonly class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-gray-300 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Parâmetro de Interesse Alvo:</label>
+                        <select id="estudo-c-parametro" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Média">Média ($\bar{x}$)</option>
+                            <option value="Moda">Moda ($M_o$)</option>
+                            <option value="Amplitude">Amplitude / Dispersão ($V_{máx} - V_{mín}$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 p-3 rounded border border-gray-800 text-xs space-y-1">
+                    <p class="font-semibold text-yellow-400">Verificação de Validação:</p>
+                    <p class="text-gray-400">Os dados resultam de uma contagem direta de números inteiros (sem decimais)?</p>
+                    <div class="flex gap-4 pt-1 text-gray-300">
+                        <label><input type="radio" name="valid-c" value="sim" checked> Sim (Ex: 0, 1, 2 ecrãs $\rightarrow$ Discreta ✓)</label>
+                        <label><input type="radio" name="valid-c" value="nao"> Não (Se aceita decimais é Contínua!)</label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Pergunta-Alvo (Com População e Parâmetro):</label>
+                        <input type="text" id="estudo-c-pergunta" placeholder="Ex: Qual a média do número de monitores dos alunos da turma?" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-purple-400 mb-1 font-semibold">Questão Individual para o Mentimeter:</label>
+                        <input type="text" id="estudo-c-pergunta-ind" placeholder="Ex: Quantos monitores tens na tua secretária?" class="w-full bg-gray-800 border border-purple-600/60 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Fonte da Variável:</label>
+                        <select id="estudo-c-fonte" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Simples">Variável Simples (Dado direto)</option>
+                            <option value="Derivada">Variável Derivada (Estimativa/Síntese)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Valores Numéricos Possíveis (separados por vírgula):</label>
+                        <input type="text" id="estudo-c-modalidades" placeholder="Ex: 0, 1, 2, 3" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.4 Quantitativa Contínua -->
+            <div class="bg-gray-900/60 p-5 rounded-lg border border-gray-800 space-y-4">
+                <div class="flex items-center justify-between border-b border-gray-800 pb-2">
+                    <h3 class="text-sm font-bold text-yellow-400 flex items-center gap-2">
+                        <i data-lucide="ruler"></i> Estudo 4: Variável Quantitativa Contínua
+                    </h3>
+                    <span class="text-[10px] bg-yellow-950 text-yellow-300 px-2 py-0.5 rounded border border-yellow-800">Medições / Classes (Intervalos)</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">População / Amostra Inquirida:</label>
+                        <input type="text" value="Alunos da Turma" readonly class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-gray-300 cursor-not-allowed">
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Parâmetro de Interesse Alvo:</label>
+                        <select id="estudo-d-parametro" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Média">Média ($\bar{x}$)</option>
+                            <option value="Classe Modal">Classe Modal</option>
+                            <option value="Amplitude">Amplitude / Dispersão ($V_{máx} - V_{mín}$)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="bg-gray-950 p-3 rounded border border-gray-800 text-xs space-y-1">
+                    <p class="font-semibold text-yellow-400">Verificação de Validação:</p>
+                    <p class="text-gray-400">A variável pode assumir valores decimais/intermédios e é agrupada em classes/intervalos?</p>
+                    <div class="flex gap-4 pt-1 text-gray-300">
+                        <label><input type="radio" name="valid-d" value="sim" checked> Sim (Ex: Tempo, Altura, Peso $\rightarrow$ Contínua ✓)</label>
+                        <label><input type="radio" name="valid-d" value="nao"> Não (Se só tem inteiros é Discreta!)</label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Pergunta-Alvo (Com População e Parâmetro):</label>
+                        <input type="text" id="estudo-d-pergunta" placeholder="Ex: Qual a média de horas de sono diárias dos alunos da turma?" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-yellow-400 mb-1 font-semibold">Questão Individual para o Mentimeter:</label>
+                        <input type="text" id="estudo-d-pergunta-ind" placeholder="Ex: Quantas horas dormes por noite em média?" class="w-full bg-gray-800 border border-yellow-600/60 rounded p-2 text-white focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                    <div>
+                        <label class="block text-gray-400 mb-1">Fonte da Variável:</label>
+                        <select id="estudo-d-fonte" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                            <option value="Derivada">Variável Derivada (Média pessoal estimativa)</option>
+                            <option value="Simples">Variável Simples (Medição direta)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-400 mb-1">Classes / Intervalos (Usar hífen: 0-2, 2-4, 4-6):</label>
+                        <input type="text" id="estudo-d-modalidades" placeholder="Ex: 4-6, 6-8, 8-10, 10-12" class="w-full bg-gray-800 border border-gray-700 rounded p-2 text-white focus:outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1.5 QUESTÃO DE AMOSTRAGEM NO FINAL DA FORMULAÇÃO DOS 4 ESTUDOS -->
+            <div class="bg-amber-950/20 border border-amber-700/50 p-5 rounded-lg space-y-3 text-xs">
+                <h3 class="font-bold text-amber-400 text-sm flex items-center gap-2">
+                    <i data-lucide="users" class="w-4 h-4"></i> Avaliação da Amostragem (Após definir os 4 estudos)
+                </h3>
+                <p class="text-gray-300">Nos vossos 4 estudos acima, vão recolher respostas apenas junto dos colegas da vossa turma. Imaginem que o Diretor queria usar os resultados destes 4 estudos para tirar conclusões sobre <strong>toda a escola</strong> (todos os cursos e anos).</p>
+                <div class="space-y-2 pt-1">
+                    <label class="block font-semibold text-white">A vossa turma é uma boa amostragem para representar toda a escola?</label>
+                    <select id="ref-amostra-escola" class="w-full bg-gray-900 border border-gray-700 rounded p-2.5 text-white focus:outline-none focus:border-amber-500">
+                        <option value="">-- Seleciona a resposta correta --</option>
+                        <option value="enviesada">Não. Seria uma amostra por conveniência (enviesada), pois alunos apenas deste curso/idade têm hábitos e gostos diferentes do resto da escola.</option>
+                        <option value="representativa">Sim. A nossa turma representa perfeitamente toda a escola sem qualquer diferença.</option>
+                    </select>
+                </div>
+                <div class="space-y-1 pt-1">
+                    <label class="block font-semibold text-gray-300">Justifica por palavras tuas (porque é que a turma serve ou não como amostra da escola):</label>
+                    <input type="text" id="ref-amostra-justificacao" placeholder="Escreve aqui a tua justificação..." class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-amber-500">
+                </div>
+            </div>
+
+            <button onclick="irParaFase(2)" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm">
+                Avançar para a Fase 2 (Criar o Vosso Mentimeter) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </section>
+
+        <!-- =====================================================================
+             FASE 2: SEPARADA EM 2 PARTES + RECICLAGEM DE QR CODES
+        ====================================================================== -->
+        <section id="fase-2" class="step-card p-6 rounded-xl space-y-6 hidden">
+            <div class="border-b border-gray-800 pb-3 flex justify-between items-start flex-wrap gap-3">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm">2</span>
+                        Fase 2: Criação do Mentimeter & Partilha no Padlet
+                    </h2>
+                    <p class="text-xs text-gray-400 mt-1">Esta etapa divide-se em dois momentos: primeiro criam o vosso Mentimeter e depois partilham-no no Padlet da turma.</p>
+                </div>
+
+                <!-- Botão de Reciclagem de QR Codes -->
+                <button onclick="abrirPainelReciclarQR()" class="bg-amber-600/90 hover:bg-amber-500 text-white font-bold py-2 px-3 rounded-lg text-xs flex items-center gap-1.5 border border-amber-400/50 transition shadow">
+                    <i data-lucide="qr-code" class="w-4 h-4"></i> Reciclar QR Codes
+                </button>
+            </div>
+
+            <!-- Painel de Reciclagem dos QR Codes -->
+            <div id="painel-reciclar-qr" class="hidden bg-amber-950/30 border border-amber-600/60 p-5 rounded-xl space-y-4 text-xs">
+                <div class="flex justify-between items-center border-b border-amber-800/50 pb-2">
+                    <h3 class="text-sm font-bold text-amber-300 flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Reciclar Links e QR Codes para Outra Turma / Ano
+                    </h3>
+                    <button onclick="fecharPainelReciclarQR()" class="text-gray-400 hover:text-white text-xs underline">Fechar</button>
+                </div>
+
+                <!-- Passo de código só se tiveres definido algo em CODIGO_RECICLAR -->
+                <div id="passo-codigo-qr" class="hidden space-y-3">
+                    <p class="text-gray-300">Introduz o código de desbloqueio para alterar os QR codes:</p>
+                    <div class="flex flex-col sm:flex-row gap-2 max-w-md">
+                        <input type="text" id="input-codigo-qr" placeholder="Código de desbloqueio..." class="flex-1 bg-gray-900 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-amber-500">
+                        <button onclick="verificarCodigoQR()" class="bg-amber-600 hover:bg-amber-500 text-white font-bold py-2 px-4 rounded transition">
+                            Desbloquear
+                        </button>
+                    </div>
+                    <p id="erro-codigo-qr" class="text-red-400 font-semibold hidden">❌ Código incorreto.</p>
+                </div>
+
+                <!-- Formulário de Novos Links -->
+                <div id="formulario-novos-qr" class="space-y-3">
+                    <p class="text-emerald-300 font-semibold">Altera os links abaixo para gerar novos QR codes (deixa em branco para manter o link atual):</p>
+                    
+                    <div>
+                        <label class="block text-gray-300 font-semibold mb-1">Link do Exemplo Mentimeter:</label>
+                        <input type="url" id="recicla-link-menti" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-amber-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-gray-300 font-semibold mb-1">Link Padlet 1 (Turma TSCR / Alternativa A):</label>
+                            <input type="url" id="recicla-link-padlet1" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                        <div>
+                            <label class="block text-gray-300 font-semibold mb-1">Link Padlet 2 (Turma TDS / Alternativa B):</label>
+                            <input type="url" id="recicla-link-padlet2" class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-amber-500">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        <button onclick="aplicarNovosQRCodes()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded transition flex items-center gap-1.5">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i> Gerar Novos QR Codes
+                        </button>
+                        <button onclick="reporLinksPadrao()" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-2 px-3 rounded border border-gray-700 transition">
+                            Repor Links Originais
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Resumo Rápido das 4 Perguntas do Par -->
+            <div class="bg-gray-900/90 p-4 rounded-lg border border-gray-800 space-y-3 text-xs">
+                <h3 class="font-bold text-white border-b border-gray-800 pb-2 flex items-center gap-2">
+                    <i data-lucide="list-checks" class="w-4 h-4 text-blue-400"></i> Resumo das Vossas 4 Questões Individuais (Definidas na Fase 1):
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div class="p-3 bg-gray-950 rounded border border-gray-800">
+                        <span class="text-blue-400 font-bold block">Slide 1 — Estudo 1 (Nominal):</span>
+                        <p id="resumo-ind-a" class="text-gray-200 font-medium mt-0.5">(Por preencher na Fase 1)</p>
+                        <p id="resumo-mod-a" class="text-gray-500 text-[11px] mt-1"></p>
+                    </div>
+                    <div class="p-3 bg-gray-950 rounded border border-gray-800">
+                        <span class="text-emerald-400 font-bold block">Slide 2 — Estudo 2 (Ordinal):</span>
+                        <p id="resumo-ind-b" class="text-gray-200 font-medium mt-0.5">(Por preencher na Fase 1)</p>
+                        <p id="resumo-mod-b" class="text-gray-500 text-[11px] mt-1"></p>
+                    </div>
+                    <div class="p-3 bg-gray-950 rounded border border-gray-800">
+                        <span class="text-purple-400 font-bold block">Slide 3 — Estudo 3 (Discreta):</span>
+                        <p id="resumo-ind-c" class="text-gray-200 font-medium mt-0.5">(Por preencher na Fase 1)</p>
+                        <p id="resumo-mod-c" class="text-gray-500 text-[11px] mt-1"></p>
+                    </div>
+                    <div class="p-3 bg-gray-950 rounded border border-gray-800">
+                        <span class="text-yellow-400 font-bold block">Slide 4 — Estudo 4 (Contínua):</span>
+                        <p id="resumo-ind-d" class="text-gray-200 font-medium mt-0.5">(Por preencher na Fase 1)</p>
+                        <p id="resumo-mod-d" class="text-gray-500 text-[11px] mt-1"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PARTE 2.1: CONSTRUIR O MENTIMETER -->
+            <div class="bg-purple-950/20 border border-purple-700/50 p-5 rounded-xl space-y-4 text-xs">
+                <div class="flex items-center justify-between border-b border-purple-800/40 pb-2">
+                    <h3 class="text-base font-bold text-purple-300 flex items-center gap-2">
+                        <span class="bg-purple-600 text-white text-xs px-2 py-0.5 rounded">Parte 2.1</span>
+                        Como Criar o Vosso Mentimeter
+                    </h3>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-center">
+                    <ol class="lg:col-span-2 space-y-2.5 text-gray-300 list-decimal list-inside">
+                        <li class="p-2.5 bg-gray-900/90 rounded border border-gray-800">
+                            <strong>Aceder ao Site:</strong> Um dos elementos do par entra em <a href="https://www.mentimeter.com/" target="_blank" class="text-purple-400 underline font-bold">https://www.mentimeter.com/</a> e faz login com a <strong>conta Google da escola</strong>.
+                        </li>
+                        <li class="p-2.5 bg-gray-900/90 rounded border border-gray-800">
+                            <strong>Criar Enquete (Slideshow):</strong> Selecionam <strong>criar enquete / apresentação</strong>. Vai aparecer um slideshow onde devem fazer <strong>4 slides</strong> — um para cada questão-alvo.
+                        </li>
+                        <li class="p-2.5 bg-gray-900/90 rounded border border-gray-800">
+                            <strong>Preencher Cada Slide:</strong> No <strong>título da página</strong> colocam a <em>questão individual</em> (ex.: <em>"Qual a tua rede social preferida?"</em>) e em baixo colocam as <strong>modalidades/classes possíveis</strong>.
+                        </li>
+                        <li class="p-2.5 bg-gray-900/90 rounded border border-gray-800">
+                            <strong>Gráfico e Votação (Menu Direito):</strong> Escolhem uma <strong>representação gráfica adequada</strong> para os votos (barras, circular, etc.). Selecionam <strong>votação única</strong> (ou, no menu direito, <em>seleção múltipla com 2 votações por participante</em> se a questão pedir duas escolhas).
+                        </li>
+                        <li class="p-2.5 bg-purple-950/50 rounded border border-purple-600/50 flex items-center gap-3 flex-wrap">
+                            <img src="image_b39c03.png" alt="Ícone de definições no canto superior esquerdo do Mentimeter" class="w-7 h-7 rounded bg-white p-0.5 shrink-0">
+                            <span class="flex-1 min-w-[200px]">
+                                <strong>Mudar para Modo Pesquisa (Survey):</strong> Depois de fazerem os slides, carreguem neste ícone no <strong>canto superior esquerdo</strong> e onde está <strong>"modo apresentação"</strong> mudem para o modo <strong>"pesquisa" (survey)</strong>. Só depois carregam em <strong>Partilhar</strong> e fazem o <strong>download do QR Code</strong>.
+                            </span>
+                        </li>
+                    </ol>
+
+                    <div class="bg-gray-900 p-4 rounded-xl border border-purple-600/60 flex flex-col justify-between text-center space-y-3">
+                        <div>
+                            <span class="bg-purple-900/70 text-purple-200 text-[10px] font-bold px-2.5 py-0.5 rounded uppercase">Exemplo de Inspiração</span>
+                            <h4 class="font-bold text-white text-sm mt-2">Mentimeter do Professor</h4>
+                            <p class="text-gray-400 mt-1 text-[11px]">Podem inspirar-se neste exemplo antes de criarem o vosso:</p>
+                        </div>
+                        <div id="qr-prof" class="qr-box py-1"></div>
+                        <a id="btn-link-menti-exemplo" href="https://www.menti.com/al92ra3wohix" target="_blank" class="bg-purple-600 hover:bg-purple-500 text-white font-bold py-2 px-3 rounded transition block">
+                            Abrir Exemplo Mentimeter
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PARTE 2.2: PARTILHA NO PADLET & VOTAÇÃO NA TURMA -->
+            <div class="bg-emerald-950/20 border border-emerald-700/50 p-5 rounded-xl space-y-4 text-xs">
+                <div class="flex items-center justify-between border-b border-emerald-800/40 pb-2">
+                    <h3 class="text-base font-bold text-emerald-300 flex items-center gap-2">
+                        <span class="bg-emerald-600 text-white text-xs px-2 py-0.5 rounded">Parte 2.2</span>
+                        Partilhar no Padlet & Responder aos Colegas
+                    </h3>
+                </div>
+
+                <p class="text-gray-300">
+                    Depois de feito o vosso Mentimeter, partilhem o <strong>QR Code ou o link de votação</strong> no Padlet correspondente à vossa turma abaixo. Em seguida, <strong>devem responder aos Mentimeters dos colegas e também no vosso próprio!</strong>
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-gray-900 p-4 rounded-xl border border-emerald-600/50 flex flex-col sm:flex-row items-center gap-4">
+                        <div id="qr-padlet-tscr" class="qr-box shrink-0"></div>
+                        <div class="space-y-2 text-center sm:text-left">
+                            <span class="bg-emerald-900/60 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Turma TSCR</span>
+                            <h4 class="font-bold text-white text-sm">Padlet 11.º / 10.º TSCR</h4>
+                            <p class="text-gray-400 text-[11px]">Lê o QR Code ou clica no botão para publicar o vosso Mentimeter e votar nos colegas:</p>
+                            <a id="btn-link-padlet-tscr" href="https://padlet.com/davidsoares_q3rb/padlet-10-tscr-estatistica-enquetes-s025jqnwud0vvdc7djtn" target="_blank" class="inline-block bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2 px-4 rounded transition">
+                                Abrir Padlet TSCR
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900 p-4 rounded-xl border border-blue-600/50 flex flex-col sm:flex-row items-center gap-4">
+                        <div id="qr-padlet-tds" class="qr-box shrink-0"></div>
+                        <div class="space-y-2 text-center sm:text-left">
+                            <span class="bg-blue-900/60 text-blue-300 text-[10px] font-bold px-2 py-0.5 rounded uppercase">Turma TDS</span>
+                            <h4 class="font-bold text-white text-sm">Padlet 11.º / 10.º TDS</h4>
+                            <p class="text-gray-400 text-[11px]">Lê o QR Code ou clica no botão para publicar o vosso Mentimeter e votar nos colegas:</p>
+                            <a id="btn-link-padlet-tds" href="https://padlet.com/davidsoares_q3rb/10tds-modulo-2-trabalho-estatistica-s025jqqfaqals1yg85zw" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-500 text-white font-bold py-2 px-4 rounded transition">
+                                Abrir Padlet TDS
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2">
+                    <label class="block text-gray-300 font-semibold mb-1">Cola aqui o link do vosso Mentimeter (para ficar registado no relatório do par):</label>
+                    <input type="url" id="link-mentimeter-par" placeholder="https://www.menti.com/..." class="w-full bg-gray-900 border border-gray-700 rounded p-2 text-white focus:outline-none focus:border-emerald-500">
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="irParaFase(1)" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-2 px-4 rounded text-xs">Voltar à Fase 1</button>
+                <button onclick="irParaFase(3)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-lg text-sm flex items-center gap-2">
+                    Ir para a Fase 3 (Tabelas & Gráficos) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             FASE 3: RECOLHA DE DADOS, TABELAS DE FREQUÊNCIA E GRÁFICOS (EXCEL)
+        ====================================================================== -->
+        <section id="fase-3" class="step-card p-6 rounded-xl space-y-5 hidden">
+            <div class="border-b border-gray-800 pb-3 space-y-2">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm">3</span>
+                    Fase 3: Tabelas de Frequências e Representações Gráficas
+                </h2>
+                <div class="bg-indigo-950/30 border border-indigo-800/50 p-3.5 rounded-lg text-xs text-indigo-100 space-y-1">
+                    <p class="font-bold text-indigo-300">O que têm de fazer nesta etapa:</p>
+                    <ol class="list-decimal list-inside space-y-1 text-gray-300">
+                        <li>Recolher os dados dos votos do vosso Mentimeter e construir as <strong>4 Tabelas de Frequências</strong> ($n_i$, $f_i$, $\%$ e acumuladas $N_i, F_i$ quando aplicável).</li>
+                        <li>Passar os dados para o <strong>Excel / Google Sheets</strong> (ou outra aplicação) e fazer <strong>representações gráficas adequadas para cada tipo de variável</strong> (ex.: Gráfico de Barras/Circular para Qualitativas/Discretas e Histograma para Contínuas) para incluírem no Infográfico final.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-semibold">
+                <button onclick="mudarEstudoFase3('A')" id="subtab-3-A" class="p-2 rounded bg-blue-600 text-white border border-blue-500">Estudo 1 (Nominal)</button>
+                <button onclick="mudarEstudoFase3('B')" id="subtab-3-B" class="p-2 rounded bg-gray-800 text-gray-400 border border-gray-700">Estudo 2 (Ordinal)</button>
+                <button onclick="mudarEstudoFase3('C')" id="subtab-3-C" class="p-2 rounded bg-gray-800 text-gray-400 border border-gray-700">Estudo 3 (Discreta)</button>
+                <button onclick="mudarEstudoFase3('D')" id="subtab-3-D" class="p-2 rounded bg-gray-800 text-gray-400 border border-gray-700">Estudo 4 (Contínua)</button>
+            </div>
+
+            <div class="bg-gray-900/50 p-5 rounded-lg border border-gray-800 space-y-4">
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <h3 id="fase3-estudo-titulo" class="text-sm font-bold text-white flex items-center gap-2">
+                        <i data-lucide="edit"></i> Introduzir Votos Recolhidos no Mentimeter
+                    </h3>
+                    <span id="fase3-dica-grafico" class="text-[11px] bg-gray-800 text-blue-300 px-2.5 py-1 rounded border border-gray-700">
+                        Gráfico Recomendado: Barras ou Circular
+                    </span>
+                </div>
+
+                <div id="caixas-votos-dinamicas" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+                <button onclick="processarEstudoAtual()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 px-4 rounded-lg transition flex items-center justify-center gap-2 text-sm mt-4">
+                    <i data-lucide="table" class="w-4 h-4"></i> Construir Tabela de Frequências & Pré-visualizar Gráfico
+                </button>
+
+                <div id="area-resultado-fase3" class="hidden space-y-4 pt-4 border-t border-gray-800">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-xs text-left text-gray-300 border border-gray-800">
+                            <thead class="bg-gray-900 text-gray-400 uppercase text-[10px]">
+                                <tr>
+                                    <th class="p-2 border-b border-gray-800">Modalidade / Classe ($x_i$)</th>
+                                    <th class="p-2 border-b border-gray-800">Freq. Absoluta ($n_i$)</th>
+                                    <th class="p-2 border-b border-gray-800">Freq. Relativa ($f_i$)</th>
+                                    <th class="p-2 border-b border-gray-800">Percentagem (%)</th>
+                                    <th class="p-2 border-b border-gray-800">Freq. Abs. Acumulada ($N_i$)</th>
+                                    <th class="p-2 border-b border-gray-800">Freq. Rel. Acumulada ($F_i$)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="linhas-tabela-dinamica"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="aviso-acumulada-dinamico" class="text-[11px] text-yellow-400 italic hidden">
+                        * Frequências Acumuladas ($N_i, F_i$) desativadas por ser uma Variável Qualitativa Nominal (dados sem ordem natural).
+                    </div>
+
+                    <div class="space-y-2 pt-2">
+                        <h4 class="text-xs font-bold text-white">Pré-visualização do Gráfico (Reproduz no Excel/Sheets para o teu Infográfico!):</h4>
+                        <div class="h-64 bg-gray-900/80 p-4 rounded-lg border border-gray-800">
+                            <canvas id="graficoFase3"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="irParaFase(2)" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-2 px-4 rounded text-xs">Voltar à Fase 2</button>
+                <button onclick="irParaFase(4)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-lg text-sm flex items-center gap-2">
+                    Ir para a Fase 4 (Medidas de Localização & Dispersão) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             FASE 4: MEDIDAS DE LOCALIZAÇÃO E DISPERSÃO ADEQUADAS A CADA ESTUDO
+        ====================================================================== -->
+        <section id="fase-4" class="step-card p-6 rounded-xl space-y-5 hidden">
+            <div class="border-b border-gray-800 pb-3">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span class="bg-blue-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm">4</span>
+                    Fase 4: Medidas de Localização e Dispersão
+                </h2>
+                <p class="text-xs text-gray-400 mt-1">Determina e regista as medidas de localização e dispersão adequadas a cada um dos 4 tipos de gráficos/variáveis.</p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs font-semibold">
+                <button onclick="mudarEstudoFase4('A')" id="subtab-4-A" class="p-2 rounded bg-blue-600 text-white border border-blue-500">Estudo 1 (Nominal)</button>
+                <button onclick="mudarEstudoFase4('B')" id="subtab-4-B" class="p-2 rounded bg-gray-800 text-gray-400 border border-gray-700">Estudo 2 (Ordinal)</button>
+                <button onclick="mudarEstudoFase4('C')" id="subtab-4-C" class="p-2 rounded bg-gray-800 text-gray-400 border border-gray-700">Estudo 3 (Discreta)</button>
+                <button onclick="mudarEstudoFase4('D')" id="subtab-4-D" class="p-2 rounded bg-gray-800 text-gray-400 border border-gray-700">Estudo 4 (Contínua)</button>
+            </div>
+
+            <div class="bg-gray-900/50 p-5 rounded-lg border border-gray-800 space-y-4">
+                <h3 id="fase4-estudo-titulo" class="text-sm font-bold text-white">Medidas Calculadas — Estudo 1</h3>
+                
+                <div id="fase4-guia-medidas" class="bg-blue-950/30 border border-blue-800/50 p-3 rounded text-xs text-blue-200"></div>
+
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-center">
+                    <div class="bg-gray-900 p-3 rounded border border-gray-800">
+                        <span class="text-[10px] text-gray-400 uppercase block font-semibold">Moda / Cl. Modal ($M_o$)</span>
+                        <span id="fase4-stat-moda" class="text-sm font-bold text-emerald-400">-</span>
+                    </div>
+                    <div class="bg-gray-900 p-3 rounded border border-gray-800">
+                        <span class="text-[10px] text-gray-400 uppercase block font-semibold">Média ($\bar{x}$)</span>
+                        <span id="fase4-stat-media" class="text-sm font-bold text-purple-400">-</span>
+                    </div>
+                    <div class="bg-gray-900 p-3 rounded border border-gray-800">
+                        <span class="text-[10px] text-gray-400 uppercase block font-semibold">Mediana ($M_e$)</span>
+                        <span id="fase4-stat-mediana" class="text-sm font-bold text-blue-400">-</span>
+                    </div>
+                    <div class="bg-gray-900 p-3 rounded border border-gray-800">
+                        <span class="text-[10px] text-gray-400 uppercase block font-semibold">Amplitude Total</span>
+                        <span id="fase4-stat-amplitude" class="text-sm font-bold text-pink-400">-</span>
+                    </div>
+                    <div class="col-span-2 md:col-span-1 bg-gray-900 p-3 rounded border border-gray-800">
+                        <span class="text-[10px] text-gray-400 uppercase block font-semibold">Total Respostas ($N$)</span>
+                        <span id="fase4-stat-total" class="text-sm font-bold text-yellow-400">0</span>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5 pt-2 text-xs">
+                    <label class="block font-semibold text-gray-300">Conclusão e Interpretação das Medidas deste Estudo (para colocar no Infográfico):</label>
+                    <textarea id="fase4-conclusao-input" oninput="guardarConclusaoEstudo()" rows="2" placeholder="Ex: A moda foi Instagram com 55% dos votos. Os dados estão muito concentrados nesta opção..." class="w-full bg-gray-800 border border-gray-700 rounded p-2.5 text-white focus:outline-none focus:border-blue-500"></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-between items-center pt-2">
+                <button onclick="irParaFase(3)" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-2 px-4 rounded text-xs">Voltar à Fase 3</button>
+                <button onclick="irParaFase(5)" class="bg-blue-600 hover:bg-blue-500 text-white font-bold py-2.5 px-4 rounded-lg text-sm flex items-center gap-2">
+                    Ir para a Fase 5 (Infográfico & Apresentação) <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- =====================================================================
+             FASE 5: INFOGRÁFICO FINAL E APRESENTAÇÃO À TURMA
+        ====================================================================== -->
+        <section id="fase-5" class="step-card p-6 rounded-xl space-y-6 hidden">
+            <div class="border-b border-gray-800 pb-3">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <span class="bg-emerald-600 text-white rounded-full w-7 h-7 flex items-center justify-center text-sm">5</span>
+                    Fase 5: Criação do Infográfico Final & Apresentação à Turma
+                </h2>
+                <p class="text-xs text-gray-400 mt-1">Sintetiza os 4 estudos num Infográfico visual e prepara a apresentação oral para a turma.</p>
+            </div>
+
+            <div class="bg-gray-900/70 p-5 rounded-xl border border-gray-800 space-y-4 text-xs">
+                <h3 class="text-sm font-bold text-emerald-400 flex items-center gap-2">
+                    <i data-lucide="layout-template" class="w-4 h-4"></i> Estrutura Obrigatória do Infográfico (Canva, Genially, Piktochart ou PowerPoint)
+                </h3>
+                <p class="text-gray-300">O vosso infográfico deve funcionar como um cartaz visual claro e apelativo contendo os resultados dos <strong>4 estudos estatísticos</strong>:</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <label class="flex items-start gap-2.5 p-3 bg-gray-950 rounded border border-gray-800 cursor-pointer">
+                        <input type="checkbox" id="chk-info-1" class="mt-0.5 accent-emerald-500">
+                        <span><strong>1. Título & Identificação:</strong> Título do projeto, nomes dos elementos do par e identificação da turma (Amostra).</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 bg-gray-950 rounded border border-gray-800 cursor-pointer">
+                        <input type="checkbox" id="chk-info-2" class="mt-0.5 accent-emerald-500">
+                        <span><strong>2. Os 4 Estudos & Variáveis:</strong> Apresentar as 4 perguntas-alvo e identificar o tipo de cada variável (Nominal, Ordinal, Discreta, Contínua).</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 bg-gray-950 rounded border border-gray-800 cursor-pointer">
+                        <input type="checkbox" id="chk-info-3" class="mt-0.5 accent-emerald-500">
+                        <span><strong>3. Tabelas e Gráficos (Excel):</strong> Incluir os 4 gráficos construídos no Excel/Sheets (Barras, Circular, Histograma) devidamente legendados.</span>
+                    </label>
+                    <label class="flex items-start gap-2.5 p-3 bg-gray-950 rounded border border-gray-800 cursor-pointer">
+                        <input type="checkbox" id="chk-info-4" class="mt-0.5 accent-emerald-500">
+                        <span><strong>4. Medidas & Conclusões:</strong> Destacar as medidas de localização e dispersão de cada estudo e a conclusão principal descoberta.</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="bg-blue-950/20 border border-blue-800/50 p-4 rounded-xl text-xs space-y-2">
+                <h3 class="font-bold text-blue-300 text-sm flex items-center gap-2">
+                    <i data-lucide="mic" class="w-4 h-4"></i> Guião Rápido para a Apresentação à Turma (3 a 5 minutos)
+                </h3>
+                <ul class="list-disc list-inside text-gray-300 space-y-1">
+                    <li><strong>Introdução:</strong> Apresentem o par, os temas escolhidos e expliquem porque é que a turma não serve como amostra representativa de toda a escola.</li>
+                    <li><strong>Desenvolvimento:</strong> Mostrem os gráficos de cada um dos 4 estudos e destaquem os valores mais importantes (Moda, Média, Mediana e Amplitude).</li>
+                    <li><strong>Conclusão:</strong> Partilhem qual foi o resultado que mais vos surpreendeu na turma.</li>
+                </ul>
+            </div>
+
+            <div class="space-y-3 pt-2">
+                <button onclick="exportarRelatorioJSON()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 px-4 rounded-lg text-sm flex items-center justify-center gap-2 shadow-lg transition">
+                    <i data-lucide="download" class="w-5 h-5"></i> Descarregar Ficheiro JSON do Projeto (Submeter no Classroom)
+                </button>
+
+                <div id="mensagem-final" class="hidden p-4 bg-emerald-950/60 border border-emerald-600/50 rounded-lg text-emerald-200 text-center text-xs font-semibold">
+                    🎉 Ficheiro JSON descarregado com sucesso! Submete este ficheiro juntamente com o vosso Infográfico no Google Classroom.
+                </div>
+            </div>
+
+            <div class="flex justify-start">
+                <button onclick="irParaFase(4)" class="bg-gray-800 hover:bg-gray-700 text-gray-300 font-semibold py-2 px-4 rounded text-xs">Voltar à Fase 4</button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        lucide.createIcons();
+        
+        const AUTO_SAVE_KEY = 'lab_estatistica_mod2_autosave_v1';
+        const QR_CONFIG_KEY = 'lab_estatistica_mod2_qr_config_v1';
+
+        const CODIGO_RECICLAR = "";
+
+        const LINKS_PADRAO = {
+            mentiExemplo: "https://www.menti.com/al92ra3wohix",
+            padlet1: "https://padlet.com/davidsoares_q3rb/padlet-10-tscr-estatistica-enquetes-s025jqnwud0vvdc7djtn",
+            padlet2: "https://padlet.com/davidsoares_q3rb/10tds-modulo-2-trabalho-estatistica-s025jqqfaqals1yg85zw"
+        };
+
+        let linksAtuais = { ...LINKS_PADRAO };
+        let desbloqueadoQR = (CODIGO_RECICLAR === "");
+        let faseAtual = 1;
+        let estudoAtualFase3 = 'A';
+        let estudoAtualFase4 = 'A';
+        let chartInstanceFase3 = null;
+
+        const dadosEstudos = {
+            'A': { 
+                nome: 'Estudo 1',
+                tipo: 'Qualitativa Nominal', 
+                graficoRec: 'Gráfico de Barras ou Gráfico Circular',
+                guiaMedidas: '<strong>Medidas Adequadas:</strong> Como os dados são categorias sem ordem, apenas faz sentido calcular a <strong>Moda ($M_o$)</strong>. Não existem Média, Mediana nem Amplitude numérica.',
+                modalidades: [], votos: {}, estatisticas: {}, conclusao: '' 
+            },
+            'B': { 
+                nome: 'Estudo 2',
+                tipo: 'Qualitativa Ordinal', 
+                graficoRec: 'Gráfico de Barras (com categorias ordenadas)',
+                guiaMedidas: '<strong>Medidas Adequadas:</strong> Como existe uma ordem natural nas categorias, podes identificar a <strong>Moda ($M_o$)</strong> e a <strong>Mediana ($M_e$)</strong> (observando onde se atingem os 50% na frequência acumulada $F_i$).',
+                modalidades: [], votos: {}, estatisticas: {}, conclusao: '' 
+            },
+            'C': { 
+                nome: 'Estudo 3',
+                tipo: 'Quantitativa Discreta', 
+                graficoRec: 'Gráfico de Barras (barras separadas) ou Diagrama de Caule-e-Folhas',
+                guiaMedidas: '<strong>Medidas Adequadas:</strong> Podes calcular todas as medidas! <strong>Localização:</strong> Moda ($M_o$), Média ($\\bar{x}$), Mediana ($M_e$) e Quartis ($Q_1, Q_3$). <strong>Dispersão:</strong> Amplitude ($V_{máx} - V_{mín}$) e Desvio-Padrão.',
+                modalidades: [], votos: {}, estatisticas: {}, conclusao: '' 
+            },
+            'D': { 
+                nome: 'Estudo 4',
+                tipo: 'Quantitativa Contínua', 
+                graficoRec: 'Histograma (barras coladas sem espaço entre si)',
+                guiaMedidas: '<strong>Medidas Adequadas:</strong> Como os dados estão em classes/intervalos, identifica a <strong>Classe Modal</strong>, o valor aproximado da <strong>Média ($\\bar{x}$)</strong> (usando o ponto médio de cada classe), a <strong>Classe Mediana</strong> e a <strong>Amplitude</strong>.',
+                modalidades: [], votos: {}, estatisticas: {}, conclusao: '' 
+            }
+        };
+
+        function carregarConfigQR() {
+            try {
+                const raw = localStorage.getItem(QR_CONFIG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    linksAtuais = {
+                        mentiExemplo: parsed.mentiExemplo || LINKS_PADRAO.mentiExemplo,
+                        padlet1: parsed.padlet1 || LINKS_PADRAO.padlet1,
+                        padlet2: parsed.padlet2 || LINKS_PADRAO.padlet2
+                    };
+                }
+            } catch (e) {
+                linksAtuais = { ...LINKS_PADRAO };
+            }
+        }
+
+        function guardarConfigQR() {
+            try {
+                localStorage.setItem(QR_CONFIG_KEY, JSON.stringify(linksAtuais));
+            } catch (e) {
+                console.warn("Não foi possível guardar configuração de QR:", e);
+            }
+        }
+
+        function renderizarQRUnico(containerId, url, tamanho = 110) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            el.innerHTML = '';
+            new QRCode(el, {
+                text: url,
+                width: tamanho,
+                height: tamanho,
+                colorDark: "#000000",
+                colorLight: "#ffffff"
+            });
+        }
+
+        function gerarQRCodes(forcar = false) {
+            const profEl = document.getElementById("qr-prof");
+            if (!forcar && profEl && profEl.children.length > 0) return;
+
+            renderizarQRUnico("qr-prof", linksAtuais.mentiExemplo, 110);
+            renderizarQRUnico("qr-padlet-tscr", linksAtuais.padlet1, 105);
+            renderizarQRUnico("qr-padlet-tds", linksAtuais.padlet2, 105);
+
+            document.getElementById("btn-link-menti-exemplo").href = linksAtuais.mentiExemplo;
+            document.getElementById("btn-link-padlet-tscr").href = linksAtuais.padlet1;
+            document.getElementById("btn-link-padlet-tds").href = linksAtuais.padlet2;
+        }
+
+        function preencherCamposReciclagem() {
+            document.getElementById("recicla-link-menti").value = linksAtuais.mentiExemplo;
+            document.getElementById("recicla-link-padlet1").value = linksAtuais.padlet1;
+            document.getElementById("recicla-link-padlet2").value = linksAtuais.padlet2;
+        }
+
+        function abrirPainelReciclarQR(forcarAberto = false) {
+            const painel = document.getElementById("painel-reciclar-qr");
+            if (!forcarAberto && !painel.classList.contains("hidden")) {
+                painel.classList.add("hidden");
+                return;
+            }
+            painel.classList.remove("hidden");
+
+            if (desbloqueadoQR) {
+                document.getElementById("passo-codigo-qr").classList.add("hidden");
+                document.getElementById("formulario-novos-qr").classList.remove("hidden");
+                preencherCamposReciclagem();
+            } else {
+                document.getElementById("passo-codigo-qr").classList.remove("hidden");
+                document.getElementById("formulario-novos-qr").classList.add("hidden");
+                document.getElementById("input-codigo-qr").value = "";
+                document.getElementById("erro-codigo-qr").classList.add("hidden");
+            }
+        }
+
+        function fecharPainelReciclarQR() {
+            document.getElementById("painel-reciclar-qr").classList.add("hidden");
+            document.getElementById("erro-codigo-qr").classList.add("hidden");
+        }
+
+        function verificarCodigoQR() {
+            const cod = (document.getElementById("input-codigo-qr").value || "").trim();
+            if (cod === CODIGO_RECICLAR) {
+                desbloqueadoQR = true;
+                document.getElementById("erro-codigo-qr").classList.add("hidden");
+                document.getElementById("passo-codigo-qr").classList.add("hidden");
+                document.getElementById("formulario-novos-qr").classList.remove("hidden");
+                preencherCamposReciclagem();
+            } else {
+                document.getElementById("erro-codigo-qr").classList.remove("hidden");
+            }
+        }
+
+        function urlValidaSimples(u) {
+            try {
+                const parsed = new URL(u);
+                return parsed.protocol === "https:" || parsed.protocol === "http:";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function aplicarNovosQRCodes() {
+            const m = (document.getElementById("recicla-link-menti").value || "").trim();
+            const p1 = (document.getElementById("recicla-link-padlet1").value || "").trim();
+            const p2 = (document.getElementById("recicla-link-padlet2").value || "").trim();
+
+            if (m && !urlValidaSimples(m)) {
+                alert("O link do Mentimeter não é um URL válido (deve começar por https://).");
+                return;
+            }
+            if (p1 && !urlValidaSimples(p1)) {
+                alert("O link do Padlet 1 não é um URL válido (deve começar por https://).");
+                return;
+            }
+            if (p2 && !urlValidaSimples(p2)) {
+                alert("O link do Padlet 2 não é um URL válido (deve começar por https://).");
+                return;
+            }
+
+            linksAtuais = {
+                mentiExemplo: m || linksAtuais.mentiExemplo,
+                padlet1: p1 || linksAtuais.padlet1,
+                padlet2: p2 || linksAtuais.padlet2
+            };
+
+            guardarConfigQR();
+            gerarQRCodes(true);
+            fecharPainelReciclarQR();
+            alert("✅ QR codes e links atualizados!");
+        }
+
+        function reporLinksPadrao() {
+            linksAtuais = { ...LINKS_PADRAO };
+            guardarConfigQR();
+            preencherCamposReciclagem();
+            gerarQRCodes(true);
+            alert("↺ Links originais repostos.");
+        }
+
+        function irParaFase(fase, salvarAuto = true) {
+            faseAtual = fase;
+            for(let i=1; i<=5; i++) {
+                document.getElementById(`fase-${i}`).classList.add('hidden');
+                const baseClass = (i === 5) ? "col-span-2 sm:col-span-1 p-2.5 rounded bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 transition" : "p-2.5 rounded bg-gray-800 text-gray-400 border border-gray-700 hover:bg-gray-700 transition";
+                document.getElementById(`badge-${i}`).className = baseClass;
+            }
+            
+            document.getElementById(`fase-${fase}`).classList.remove('hidden');
+            const activeClass = (fase === 5) ? "col-span-2 sm:col-span-1 p-2.5 rounded bg-blue-900/50 text-blue-300 border border-blue-500 hover:bg-blue-800/40 transition" : "p-2.5 rounded bg-blue-900/50 text-blue-300 border border-blue-500 hover:bg-blue-800/40 transition";
+            document.getElementById(`badge-${fase}`).className = activeClass;
+
+            if(fase === 2) {
+                atualizarResumoFase2();
+                gerarQRCodes();
+            }
+            if(fase === 3) mudarEstudoFase3(estudoAtualFase3);
+            if(fase === 4) mudarEstudoFase4(estudoAtualFase4);
+
+            if (salvarAuto) guardarAutoSave();
+
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function atualizarResumoFase2() {
+            ['a', 'b', 'c', 'd'].forEach(letra => {
+                const q = document.getElementById(`estudo-${letra}-pergunta-ind`).value;
+                const m = document.getElementById(`estudo-${letra}-modalidades`).value;
+                document.getElementById(`resumo-ind-${letra}`).innerText = q || '(Por preencher na Fase 1)';
+                document.getElementById(`resumo-mod-${letra}`).innerText = m ? `Opções: ${m}` : '';
+            });
+        }
+
+        function mudarEstudoFase3(estudo) {
+            estudoAtualFase3 = estudo;
+            ['A', 'B', 'C', 'D'].forEach(e => {
+                const btn = document.getElementById(`subtab-3-${e}`);
+                btn.className = (e === estudo) ? "p-2 rounded bg-blue-600 text-white border border-blue-500" : "p-2 rounded bg-gray-800 text-gray-400 border border-gray-700";
+            });
+
+            document.getElementById('fase3-estudo-titulo').innerHTML = `<i data-lucide="edit" class="w-4 h-4"></i> Introduzir Votos — ${dadosEstudos[estudo].nome} (${dadosEstudos[estudo].tipo})`;
+            document.getElementById('fase3-dica-grafico').innerText = `Gráfico Recomendado: ${dadosEstudos[estudo].graficoRec}`;
+            document.getElementById('area-resultado-fase3').classList.add('hidden');
+
+            const modTexto = document.getElementById(`estudo-${estudo.toLowerCase()}-modalidades`).value;
+            const container = document.getElementById('caixas-votos-dinamicas');
+            container.innerHTML = '';
+
+            const mods = modTexto.split(',').map(s => s.trim()).filter(s => s.length > 0);
+            dadosEstudos[estudo].modalidades = mods;
+
+            if(mods.length === 0) {
+                container.innerHTML = `<p class="text-xs text-red-400 col-span-2">Preenche as modalidades/classes do ${dadosEstudos[estudo].nome} na Fase 1 primeiro!</p>`;
+                lucide.createIcons();
+                return;
+            }
+
+            mods.forEach(mod => {
+                const valExistente = dadosEstudos[estudo].votos[mod] || 0;
+                container.innerHTML += `
+                    <div class="bg-gray-900/80 p-3 rounded border border-gray-800">
+                        <label class="block text-xs text-gray-300 font-semibold mb-1">${mod}</label>
+                        <input type="number" min="0" value="${valExistente}" onchange="atualizarVotoEmMemoria('${estudo}', '${mod.replace(/'/g, "\\'")}', this.value)" class="input-voto-dinamico w-full bg-gray-800 border border-gray-700 rounded p-1.5 text-xs text-white focus:outline-none" data-mod="${mod}">
+                    </div>
+                `;
+            });
+            lucide.createIcons();
+        }
+
+        function atualizarVotoEmMemoria(estudo, mod, valor) {
+            dadosEstudos[estudo].votos[mod] = parseInt(valor) || 0;
+            guardarAutoSave();
+        }
+
+        function processarEstudoAtual(silencioso = false) {
+            const estudo = estudoAtualFase3;
+            const inputs = document.querySelectorAll('.input-voto-dinamico');
+            let total = 0;
+            const itens = [];
+
+            inputs.forEach(inp => {
+                const mod = inp.getAttribute('data-mod');
+                const v = parseInt(inp.value) || 0;
+                dadosEstudos[estudo].votos[mod] = v;
+                total += v;
+                itens.push({ mod, v });
+            });
+
+            if(total === 0) {
+                if (!silencioso) alert("Insere o número de votos recolhidos no Mentimeter!");
+                return;
+            }
+
+            const tbody = document.getElementById('linhas-tabela-dinamica');
+            tbody.innerHTML = '';
+            let acAbs = 0;
+            let acRel = 0;
+            const eNominal = (estudo === 'A');
+            const eOrdinal = (estudo === 'B');
+            const eNum = (estudo === 'C' || estudo === 'D');
+
+            document.getElementById('aviso-acumulada-dinamico').classList.toggle('hidden', !eNominal);
+
+            let maxV = -1;
+            let moda = [];
+            let somaNum = 0;
+            let valoresExpandidos = [];
+            let medianaOrdinal = 'N/A';
+            const posMediana = Math.ceil(total / 2);
+
+            itens.forEach(item => {
+                const n_i = item.v;
+                const f_i = n_i / total;
+                const pct = f_i * 100;
+                const acAbsAnterior = acAbs;
+                acAbs += n_i;
+                acRel += f_i;
+
+                if(eOrdinal && acAbsAnterior < posMediana && acAbs >= posMediana) {
+                    medianaOrdinal = item.mod;
+                }
+
+                if(n_i > maxV && n_i > 0) { maxV = n_i; moda = [item.mod]; }
+                else if(n_i === maxV && n_i > 0) { moda.push(item.mod); }
+
+                let valNum = NaN;
+                if(item.mod.includes('-')) {
+                    const partes = item.mod.split('-').map(p => parseFloat(p.replace(',', '.')));
+                    if(partes.length === 2 && !isNaN(partes[0]) && !isNaN(partes[1])) {
+                        valNum = (partes[0] + partes[1]) / 2;
+                    }
+                } else {
+                    valNum = parseFloat(item.mod.replace(',', '.'));
+                }
+
+                if(!isNaN(valNum) && n_i > 0) {
+                    somaNum += valNum * n_i;
+                    for(let k=0; k<n_i; k++) valoresExpandidos.push(valNum);
+                }
+
+                tbody.innerHTML += `
+                    <tr class="border-b border-gray-800/50">
+                        <td class="p-2 font-semibold text-white">${item.mod}</td>
+                        <td class="p-2">${n_i}</td>
+                        <td class="p-2">${f_i.toFixed(3)}</td>
+                        <td class="p-2">${pct.toFixed(1)}%</td>
+                        <td class="p-2">${eNominal ? '-' : acAbs}</td>
+                        <td class="p-2">${eNominal ? '-' : acRel.toFixed(3)}</td>
+                    </tr>
+                `;
+            });
+
+            tbody.innerHTML += `
+                <tr class="bg-gray-900 font-bold text-white">
+                    <td class="p-2">TOTAL</td>
+                    <td class="p-2">${total}</td>
+                    <td class="p-2">1.000</td>
+                    <td class="p-2">100.0%</td>
+                    <td class="p-2">-</td>
+                    <td class="p-2">-</td>
+                </tr>
+            `;
+
+            let medianaStr = 'N/A';
+            let amplitudeStr = 'N/A';
+            if(eOrdinal) {
+                medianaStr = medianaOrdinal;
+            } else if(eNum && valoresExpandidos.length > 0) {
+                valoresExpandidos.sort((a,b) => a - b);
+                const mid = Math.floor(valoresExpandidos.length / 2);
+                const medVal = (valoresExpandidos.length % 2 !== 0) ? valoresExpandidos[mid] : (valoresExpandidos[mid - 1] + valoresExpandidos[mid]) / 2;
+                medianaStr = (estudo === 'D') ? `~${medVal.toFixed(2)}` : medVal.toString();
+
+                if(estudo === 'C') {
+                    amplitudeStr = (valoresExpandidos[valoresExpandidos.length - 1] - valoresExpandidos[0]).toString();
+                } else {
+                    const firstParts = itens[0].mod.split('-').map(p => parseFloat(p.replace(',', '.')));
+                    const lastParts = itens[itens.length - 1].mod.split('-').map(p => parseFloat(p.replace(',', '.')));
+                    if(firstParts.length === 2 && lastParts.length === 2 && !isNaN(firstParts[0]) && !isNaN(lastParts[1])) {
+                        amplitudeStr = `~${(lastParts[1] - firstParts[0]).toString()}`;
+                    }
+                }
+            }
+
+            dadosEstudos[estudo].estatisticas = {
+                moda: moda.join(', ') || 'N/A',
+                media: eNum ? (somaNum / total).toFixed(2) : 'N/A',
+                mediana: medianaStr,
+                amplitude: amplitudeStr,
+                total: total
+            };
+
+            const ctx = document.getElementById('graficoFase3').getContext('2d');
+            if(chartInstanceFase3) chartInstanceFase3.destroy();
+
+            chartInstanceFase3 = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: itens.map(i => i.mod),
+                    datasets: [{
+                        label: 'Votos (ni)',
+                        data: itens.map(i => i.v),
+                        backgroundColor: (estudo === 'D') ? '#eab308' : '#3b82f6',
+                        borderColor: '#1e293b',
+                        borderWidth: (estudo === 'D') ? 1 : 0,
+                        categoryPercentage: (estudo === 'D') ? 1.0 : 0.7,
+                        barPercentage: (estudo === 'D') ? 1.0 : 0.8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                }
+            });
+
+            document.getElementById('area-resultado-fase3').classList.remove('hidden');
+            guardarAutoSave();
+            if (window.MathJax) MathJax.typesetPromise();
+        }
+
+        function mudarEstudoFase4(estudo) {
+            estudoAtualFase4 = estudo;
+            ['A', 'B', 'C', 'D'].forEach(e => {
+                const btn = document.getElementById(`subtab-4-${e}`);
+                btn.className = (e === estudo) ? "p-2 rounded bg-blue-600 text-white border border-blue-500" : "p-2 rounded bg-gray-800 text-gray-400 border border-gray-700";
+            });
+
+            const info = dadosEstudos[estudo];
+            const st = info.estatisticas;
+            document.getElementById('fase4-estudo-titulo').innerText = `Medidas Estatísticas — ${info.nome} (${info.tipo})`;
+            document.getElementById('fase4-guia-medidas').innerHTML = info.guiaMedidas;
+            document.getElementById('fase4-stat-moda').innerText = st.moda || '-';
+            document.getElementById('fase4-stat-media').innerText = st.media || '-';
+            document.getElementById('fase4-stat-mediana').innerText = st.mediana || '-';
+            document.getElementById('fase4-stat-amplitude').innerText = st.amplitude || '-';
+            document.getElementById('fase4-stat-total').innerText = st.total || '0';
+            document.getElementById('fase4-conclusao-input').value = info.conclusao || '';
+
+            if (window.MathJax) MathJax.typesetPromise();
+        }
+
+        function guardarConclusaoEstudo() {
+            dadosEstudos[estudoAtualFase4].conclusao = document.getElementById('fase4-conclusao-input').value;
+            guardarAutoSave();
+        }
+
+        function obterEstadoCompleto() {
+            return {
+                formato_versao: "1.4",
+                fase_ativa: faseAtual,
+                metadata: {
+                    par_turma: document.getElementById('header-grupo-nome').value || '',
+                    link_mentimeter: document.getElementById('link-mentimeter-par').value || '',
+                    data_guardado: new Date().toISOString()
+                },
+                amostragem_fase1: {
+                    turma_representa_escola: document.getElementById('ref-amostra-escola').value,
+                    justificacao: document.getElementById('ref-amostra-justificacao').value
+                },
+                formulacao_fase1: {
+                    estudo_a: {
+                        parametro: document.getElementById('estudo-a-parametro').value,
+                        validacao: document.querySelector('input[name="valid-a"]:checked')?.value || 'nao',
+                        pergunta_alvo: document.getElementById('estudo-a-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-a-pergunta-ind').value,
+                        fonte: document.getElementById('estudo-a-fonte').value,
+                        modalidades_texto: document.getElementById('estudo-a-modalidades').value
+                    },
+                    estudo_b: {
+                        parametro: document.getElementById('estudo-b-parametro').value,
+                        validacao: document.querySelector('input[name="valid-b"]:checked')?.value || 'sim',
+                        pergunta_alvo: document.getElementById('estudo-b-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-b-pergunta-ind').value,
+                        fonte: document.getElementById('estudo-b-fonte').value,
+                        modalidades_texto: document.getElementById('estudo-b-modalidades').value
+                    },
+                    estudo_c: {
+                        parametro: document.getElementById('estudo-c-parametro').value,
+                        validacao: document.querySelector('input[name="valid-c"]:checked')?.value || 'sim',
+                        pergunta_alvo: document.getElementById('estudo-c-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-c-pergunta-ind').value,
+                        fonte: document.getElementById('estudo-c-fonte').value,
+                        modalidades_texto: document.getElementById('estudo-c-modalidades').value
+                    },
+                    estudo_d: {
+                        parametro: document.getElementById('estudo-d-parametro').value,
+                        validacao: document.querySelector('input[name="valid-d"]:checked')?.value || 'sim',
+                        pergunta_alvo: document.getElementById('estudo-d-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-d-pergunta-ind').value,
+                        fonte: document.getElementById('estudo-d-fonte').value,
+                        modalidades_texto: document.getElementById('estudo-d-modalidades').value
+                    }
+                },
+                estudos: {
+                    estudo_1_nominal: {
+                        pergunta_alvo: document.getElementById('estudo-a-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-a-pergunta-ind').value,
+                        dados: dadosEstudos['A']
+                    },
+                    estudo_2_ordinal: {
+                        pergunta_alvo: document.getElementById('estudo-b-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-b-pergunta-ind').value,
+                        dados: dadosEstudos['B']
+                    },
+                    estudo_3_discreta: {
+                        pergunta_alvo: document.getElementById('estudo-c-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-c-pergunta-ind').value,
+                        dados: dadosEstudos['C']
+                    },
+                    estudo_4_continua: {
+                        pergunta_alvo: document.getElementById('estudo-d-pergunta').value,
+                        pergunta_individual: document.getElementById('estudo-d-pergunta-ind').value,
+                        dados: dadosEstudos['D']
+                    }
+                },
+                checklist_infografico: {
+                    item_1: document.getElementById('chk-info-1').checked,
+                    item_2: document.getElementById('chk-info-2').checked,
+                    item_3: document.getElementById('chk-info-3').checked,
+                    item_4: document.getElementById('chk-info-4').checked
+                }
+            };
+        }
+
+        function aplicarEstadoCarregado(dados) {
+            if (!dados || typeof dados !== 'object') return false;
+
+            if (dados.metadata) {
+                document.getElementById('header-grupo-nome').value = dados.metadata.par_turma || '';
+                document.getElementById('link-mentimeter-par').value = dados.metadata.link_mentimeter || '';
+            }
+
+            if (dados.amostragem_fase1) {
+                document.getElementById('ref-amostra-escola').value = dados.amostragem_fase1.turma_representa_escola || '';
+                document.getElementById('ref-amostra-justificacao').value = dados.amostragem_fase1.justificacao || '';
+            }
+
+            const mapaLetras = {
+                a: { chaveForm: 'estudo_a', chaveEstudo: 'estudo_1_nominal', letra: 'A' },
+                b: { chaveForm: 'estudo_b', chaveEstudo: 'estudo_2_ordinal', letra: 'B' },
+                c: { chaveForm: 'estudo_c', chaveEstudo: 'estudo_3_discreta', letra: 'C' },
+                d: { chaveForm: 'estudo_d', chaveEstudo: 'estudo_4_continua', letra: 'D' }
+            };
+
+            Object.entries(mapaLetras).forEach(([l, cfg]) => {
+                const formObj = dados.formulacao_fase1?.[cfg.chaveForm];
+                const estudoObj = dados.estudos?.[cfg.chaveEstudo];
+
+                if (formObj) {
+                    if (formObj.parametro) document.getElementById(`estudo-${l}-parametro`).value = formObj.parametro;
+                    if (formObj.fonte) document.getElementById(`estudo-${l}-fonte`).value = formObj.fonte;
+                    document.getElementById(`estudo-${l}-pergunta`).value = formObj.pergunta_alvo || '';
+                    document.getElementById(`estudo-${l}-pergunta-ind`).value = formObj.pergunta_individual || '';
+                    document.getElementById(`estudo-${l}-modalidades`).value = formObj.modalidades_texto || '';
+
+                    const radio = document.querySelector(`input[name="valid-${l}"][value="${formObj.validacao}"]`);
+                    if (radio) radio.checked = true;
+                } else if (estudoObj) {
+                    document.getElementById(`estudo-${l}-pergunta`).value = estudoObj.pergunta_alvo || '';
+                    document.getElementById(`estudo-${l}-pergunta-ind`).value = estudoObj.pergunta_individual || '';
+                    if (estudoObj.dados?.modalidades) {
+                        document.getElementById(`estudo-${l}-modalidades`).value = estudoObj.dados.modalidades.join(', ');
+                    }
+                }
+
+                if (estudoObj?.dados) {
+                    dadosEstudos[cfg.letra].modalidades = estudoObj.dados.modalidades || [];
+                    dadosEstudos[cfg.letra].votos = estudoObj.dados.votos || {};
+                    dadosEstudos[cfg.letra].estatisticas = estudoObj.dados.estatisticas || {};
+                    dadosEstudos[cfg.letra].conclusao = estudoObj.dados.conclusao || '';
+                }
+            });
+
+            if (dados.checklist_infografico) {
+                document.getElementById('chk-info-1').checked = !!dados.checklist_infografico.item_1;
+                document.getElementById('chk-info-2').checked = !!dados.checklist_infografico.item_2;
+                document.getElementById('chk-info-3').checked = !!dados.checklist_infografico.item_3;
+                document.getElementById('chk-info-4').checked = !!dados.checklist_infografico.item_4;
+            }
+
+            const faseDestino = dados.fase_ativa || 1;
+            irParaFase(faseDestino, false);
+
+            if (faseDestino === 3) {
+                mudarEstudoFase3(estudoAtualFase3);
+                if (Object.values(dadosEstudos[estudoAtualFase3].votos).some(v => v > 0)) {
+                    processarEstudoAtual(true);
+                }
+            } else if (faseDestino === 4) {
+                mudarEstudoFase4(estudoAtualFase4);
+            }
+
+            guardarAutoSave();
+            return true;
+        }
+
+        function guardarAutoSave() {
+            try {
+                localStorage.setItem(AUTO_SAVE_KEY, JSON.stringify(obterEstadoCompleto()));
+            } catch (e) {
+                console.warn("Não foi possível guardar no localStorage:", e);
+            }
+        }
+
+        function ativarImportarJSON() {
+            document.getElementById('input-importar-json').click();
+        }
+
+        function importarRelatorioJSON(event) {
+            const ficheiro = event.target.files[0];
+            if (!ficheiro) return;
+
+            const leitor = new FileReader();
+            leitor.onload = function(e) {
+                try {
+                    const dados = JSON.parse(e.target.result);
+                    const ok = aplicarEstadoCarregado(dados);
+                    if (ok) {
+                        const nomePar = dados.metadata?.par_turma || "o par";
+                        alert(`✅ Progresso carregado com sucesso (${nomePar})! Podem continuar a trabalhar.`);
+                    } else {
+                        alert("❌ O ficheiro selecionado não tem uma estrutura válida deste laboratório.");
+                    }
+                } catch (err) {
+                    alert("❌ Erro ao ler o ficheiro JSON. Verifica se o ficheiro não está corrompido.");
+                }
+                event.target.value = '';
+            };
+            leitor.readAsText(ficheiro);
+        }
+
+        function exportarRelatorioJSON() {
+            const relatorio = obterEstadoCompleto();
+            const nomeParLimpo = (relatorio.metadata.par_turma || 'Sem_Nome').trim().replace(/\s+/g, '_');
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(relatorio, null, 2));
+            const dl = document.createElement('a');
+            dl.setAttribute("href", dataStr);
+            dl.setAttribute("download", `Projeto_Estatistica_${nomeParLimpo}.json`);
+            document.body.appendChild(dl);
+            dl.click();
+            dl.remove();
+
+            guardarAutoSave();
+
+            const msg = document.getElementById('mensagem-final');
+            if(msg) msg.classList.remove('hidden');
+        }
+
+        document.addEventListener('input', guardarAutoSave);
+        document.addEventListener('change', guardarAutoSave);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            carregarConfigQR();
+            const guardado = localStorage.getItem(AUTO_SAVE_KEY);
+            if (guardado) {
+                try {
+                    aplicarEstadoCarregado(JSON.parse(guardado));
+                } catch (e) {
+                    console.warn("Erro ao restaurar auto-save:", e);
+                }
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get("reciclar") === "1") {
+                desbloqueadoQR = true;
+                irParaFase(2, false);
+                abrirPainelReciclarQR(true);
+            }
+        });
+    </script>
+</body>
+</html>
