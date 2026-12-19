@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Módulo 2 — Estatística | 10.º Ano Profissional</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      background-color: #0b1120;
+      color: #cbd5e1;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    .card-dark {
+      background-color: #162032;
+      border: 1px solid #26334d;
+    }
+    .app-link {
+      background-color: #0f172a;
+      border: 1px solid #26334d;
+      transition: all 0.2s ease;
+    }
+    .app-link:hover {
+      border-color: #00e5ff;
+      transform: translateY(-2px);
+      background-color: #132038;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <div class="max-w-6xl mx-auto space-y-8">
+
+    <!-- CABEÇALHO -->
+    <header class="card-dark p-6 md:p-8 rounded-2xl border-l-4 border-l-[#ff6b57] shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <div class="space-y-1.5">
+        <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — 10.º Ano Profissional</span>
+        <h1 class="text-2xl md:text-3xl font-extrabold text-white flex items-center gap-2.5">
+          <i data-lucide="bar-chart-3" class="text-[#ff6b57] w-7 h-7"></i> Módulo 2 — Estatística
+        </h1>
+        <p class="text-sm text-slate-400">
+          Índice de atividades interativas, quizzes e guias práticos de calculadora gráfica.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-xs font-semibold">
+        <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-[#26334d] text-slate-300 flex items-center gap-1.5">
+          <i data-lucide="folder-open" class="w-4 h-4 text-[#00e5ff]"></i> 20 Recursos
+        </span>
+      </div>
+    </header>
+
+    <!-- ATALHO RÁPIDO / FILTRO -->
+    <div class="flex flex-wrap gap-2 text-xs font-bold">
+      <a href="#fase-1" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Fase 1: Conceitos &amp; Variáveis</a>
+      <a href="#fase-2" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Fase 2: Recolha &amp; Amostragem</a>
+      <a href="#medidas" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Medidas &amp; Dispersão</a>
+      <a href="#bivariados" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Dados Bivariados</a>
+      <a href="#calculadoras" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Guias de Calculadora</a>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- FASE 1: PLANEAMENTO E VARIÁVEIS                                   -->
+    <!-- ================================================================= -->
+    <section id="fase-1" class="card-dark p-6 rounded-2xl space-y-5">
+      <div class="flex items-center gap-2.5 border-b border-[#26334d] pb-3">
+        <span class="bg-[#ff6b57] text-white rounded-lg px-2.5 py-1 text-xs font-bold">Fase 1</span>
+        <h2 class="text-lg font-extrabold text-white">Planeamento e Classificação de Variáveis</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="1.1 questao alvo. Identificao variavel populacao.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+          <div class="space-y-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">1.1 • Quiz</span>
+            <h3 class="text-sm font-bold text-white leading-snug">Questão-Alvo: População, Variável e Parâmetro</h3>
+            <p class="text-xs text-slate-400">Identificação dos elementos de um
