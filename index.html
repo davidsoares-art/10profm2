@@ -28,6 +28,15 @@
       transform: translateY(-2px);
       background-color: #132038;
     }
+    .lab-link {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(0, 229, 255, 0.08));
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      transition: all 0.2s ease;
+    }
+    .lab-link:hover {
+      border-color: #00e5ff;
+      transform: translateY(-2px);
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-8 pb-16">
@@ -42,24 +51,25 @@
           <i data-lucide="bar-chart-3" class="text-[#ff6b57] w-7 h-7"></i> Módulo 2 — Estatística
         </h1>
         <p class="text-sm text-slate-400">
-          Índice de atividades interativas, quizzes e guias práticos de calculadora gráfica.
+          Índice de atividades interativas, quizzes, guias práticos e trabalho do módulo.
         </p>
       </div>
       <div class="flex flex-wrap gap-2 text-xs font-semibold">
         <span class="px-3 py-1.5 rounded-xl bg-slate-900 border border-[#26334d] text-slate-300 flex items-center gap-1.5">
-          <i data-lucide="folder-open" class="w-4 h-4 text-[#00e5ff]"></i> 20 Recursos
+          <i data-lucide="folder-open" class="w-4 h-4 text-[#00e5ff]"></i> 21 Recursos
         </span>
       </div>
     </header>
 
-    <!-- ATALHO RÁPIDO / FILTRO -->
-    <div class="flex flex-wrap gap-2 text-xs font-bold">
+    <!-- ATALHO RÁPIDO / SEPARADORES -->
+    <nav class="flex flex-wrap gap-2 text-xs font-bold">
       <a href="#fase-1" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Fase 1: Conceitos &amp; Variáveis</a>
       <a href="#fase-2" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Fase 2: Recolha &amp; Amostragem</a>
       <a href="#medidas" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Medidas &amp; Dispersão</a>
       <a href="#bivariados" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Dados Bivariados</a>
       <a href="#calculadoras" class="px-3.5 py-2 rounded-xl bg-[#162032] border border-[#26334d] text-slate-300 hover:text-white hover:border-[#00e5ff] transition">Guias de Calculadora</a>
-    </div>
+      <a href="#trabalho-modulo" class="px-3.5 py-2 rounded-xl bg-emerald-950/70 border border-emerald-500/60 text-emerald-300 hover:text-white hover:border-[#00e5ff] transition">Trabalho do Módulo</a>
+    </nav>
 
     <!-- ================================================================= -->
     <!-- FASE 1: PLANEAMENTO E VARIÁVEIS                                   -->
@@ -71,7 +81,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="1.1 questao alvo. Identificao variavel populacao.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="1.1 questaoalvo.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">1.1 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Questão-Alvo: População, Variável e Parâmetro</h3>
@@ -80,7 +90,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="1.2 modalidades.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="1.2%20modalidades.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">1.2 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Modalidades de uma Variável</h3>
@@ -89,7 +99,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="1.3 Natureza das variáveis.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="1.3%20Natureza%20das%20vari%C3%A1veis.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">1.3 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Natureza das Variáveis (I)</h3>
@@ -98,7 +108,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="1.4 Natureza das variáveis.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="1.4%20Natureza%20das%20vari%C3%A1veis.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">1.4 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Natureza das Variáveis (II)</h3>
@@ -119,7 +129,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="2.1 Pergunta individual.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="2.1%20Pergunta%20individual.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">2.1 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Pergunta Individual</h3>
@@ -128,7 +138,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="2.2 Formas de recolha de dados.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="2.2%20Formas%20de%20recolha%20de%20dados.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">2.2 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Formas de Recolha de Dados</h3>
@@ -137,7 +147,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="2.3 Amostragem.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="2.3%20Amostragem.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">2.3 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Amostragem</h3>
@@ -146,7 +156,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="Guião_tipos_amostras_aleatórias.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3 border-emerald-800/70">
+        <a href="Gui%C3%A3o_tipos_amostras_aleat%C3%B3rias.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3 border-emerald-800/70">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Guião</span>
             <h3 class="text-sm font-bold text-white leading-snug">Tipos de Amostras Aleatórias</h3>
@@ -167,7 +177,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <a href="4.1 medidas estatisticas.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="4.1%20medidas%20estatisticas.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">4.1 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Medidas Estatísticas</h3>
@@ -176,7 +186,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="4.2 media.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="4.2%20media.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">4.2 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Média (x&#772;)</h3>
@@ -185,7 +195,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="4.2 moda.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="4.2%20moda.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">4.2 • Quiz</span>
             <h3 class="text-sm font-bold text-white leading-snug">Moda (M&#8338;)</h3>
@@ -203,7 +213,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="Quartis e diagrama.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="Quartis%20e%20diagrama.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff]">Quiz / Atividade</span>
             <h3 class="text-sm font-bold text-white leading-snug">Quartis e Diagrama de Extremos e Quartis</h3>
@@ -230,7 +240,7 @@
           <span class="text-xs font-bold text-[#00e5ff] flex items-center gap-1">Abrir atividade <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
 
-        <a href="quizz_relacao_entre medidas.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
+        <a href="quizz_relacao_entre%20medidas.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-[#ff6b57]">Consolidação</span>
             <h3 class="text-sm font-bold text-white leading-snug">Relação entre Medidas</h3>
@@ -281,7 +291,7 @@
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <a href="medidas_calculadoras_gráficas.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3 border-emerald-800/70">
+        <a href="medidas_calculadoras_gr%C3%A1ficas.html" class="app-link p-4 rounded-xl flex flex-col justify-between gap-3 border-emerald-800/70">
           <div class="space-y-1.5">
             <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Guia • 1 Variável</span>
             <h3 class="text-sm font-bold text-white leading-snug">Medidas Estatísticas nas Calculadoras Gráficas</h3>
@@ -299,6 +309,29 @@
           <span class="text-xs font-bold text-emerald-400 flex items-center gap-1">Abrir guião <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
         </a>
       </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- TRABALHO DO MÓDULO                                                -->
+    <!-- ================================================================= -->
+    <section id="trabalho-modulo" class="card-dark p-6 rounded-2xl space-y-4 border-t-4 border-t-emerald-400">
+      <div class="flex items-center gap-2.5 border-b border-[#26334d] pb-3">
+        <span class="bg-emerald-400 text-slate-950 rounded-lg px-2.5 py-1 text-xs font-bold">Avaliação</span>
+        <h2 class="text-lg font-extrabold text-white">Trabalho do Módulo</h2>
+      </div>
+
+      <a href="Laborat%C3%B3rio%20Estat%C3%ADstico.html" class="lab-link p-5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-300">Projeto em Par • Mentimeter + Padlet + Infográfico</span>
+          <h3 class="text-base font-extrabold text-white">Laboratório Estatístico.html</h3>
+          <p class="text-xs text-slate-300">
+            Planeamento dos 4 estudos (um por tipo de variável), criação do Mentimeter, tabelas de frequências, medidas e infográfico final.
+          </p>
+        </div>
+        <span class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+          Abrir trabalho <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        </span>
+      </a>
     </section>
 
     <!-- RODAPÉ -->
