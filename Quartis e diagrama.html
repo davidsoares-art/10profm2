@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quartis e Diagramas de Extremos e Quartis - Avaliação Interativa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <!-- ECRÃ DE ENCERRAMENTO (QUANDO O TEMPO TERMINA OU APÓS SUBMISSÃO) -->
+  <div id="ecra-terminado" class="hidden fixed inset-0 z-50 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-dark max-w-md w-full p-8 rounded-2xl border-t-4 border-t-[#ff6b57] text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/40 text-[#00e5ff] flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 id="titulo-encerramento" class="text-xl font-extrabold text-white">Avaliação Terminada</h2>
+      <p id="mensagem-encerramento" class="text-xs text-slate-300 leading-relaxed">
+        Esta avaliação já foi submetida e encontra-se bloqueada. Envia o teu ficheiro <strong>.json</strong> ao professor.
+      </p>
+      <div class="pt-2">
+        <button onclick="descarregarResumoJSON(true)" class="w-full bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Descarregar novamente (.json)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="conteudo-principal" class="max-w-4xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída ou fecho desta página. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+
+    <!-- INDICAÇÃO INICIAL OBRIGATÓRIA -->
+    <div class="bg-[#00e5ff]/10 border border-[#00e5ff]/40 p-4 rounded-2xl text-xs flex items-start gap-3 shadow-lg">
+      <i data-lucide="info" class="w-5 h-5 text-[#00e5ff] shrink-0 mt-0.5"></i>
+      <div class="space-y-1 text-slate-200">
+        <p class="font-bold text-[#00e5ff] uppercase tracking-wider text-[11px]">Instruções Importantes:</p>
+        <p>
+          1. Escreve o teu <strong>nome</strong> no campo abaixo antes de começares.<br>
+          2. Tens <strong>10 minutos</strong> para responder às 8 perguntas práticas. Ao clicares em <strong>"Submeter / Guardar (.json)"</strong>, a prova fica <strong>bloqueada definitivamente</strong> e descarrega o ficheiro para enviares ao professor.<br>
+          3. Mudar de separador, minimizar ou fechar a janela fica registado como saída de tela.
+        </p>
+      </div>
+    </div>
+    
+    <!-- CABEÇALHO COM TEMPORIZADOR, NOME E EXPORTAÇÃO -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — Estatística</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da tela: 0
+          </span>
+          <span id="badge-tempo" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-[#00e5ff] border border-[#00e5ff]/40 flex items-center gap-1">
+            ⏱ 10:00
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="box-select" class="text-[#ff6b57]"></i> Quartis e Diagramas de Extremos e Quartis
+        </h1>
+        <p class="text-xs text-slate-400">Os 4 Blocos de 25%, Desenho e Leitura de Diagramas</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Escreve o teu nome..." class="w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button id="btn-submeter" onclick="submeterManualmente()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Submeter / Guardar (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- RESUMO RÁPIDO INICIAL -->
+    <div class="card-dark p-5 rounded-2xl">
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-[#26334d] space-y-1.5">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-[#00e5ff]"></i> Ideia-Chave: Os 4 Quartos de 25%
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Os quartis (<strong>Q₁</strong>, <strong>Mediana / Q₂</strong> e <strong>Q₃</strong>) dividem os dados ordenados em <strong>4 partes</strong>: cada parte do diagrama (cada metade da caixa e cada bigode) representa cerca de <strong>25%</strong> dos dados. Olhar para os <strong>números no eixo</strong> diz-nos onde estão os dados; olhar para o <strong>tamanho das partes</strong> mostra se estão mais juntos ou mais espalhados.
+        </p>
+      </div>
+    </div>
+
+    <!-- CONTAINER DOS TÓPICOS E QUESTÕES -->
+    <div id="container-topicos" class="space-y-6">
+      <!-- Gerado dinamicamente pelo JavaScript -->
+    </div>
+
+    <!-- BOTÃO DE SUBMISSÃO NO FINAL DA PÁGINA -->
+    <div class="flex justify-end pt-2">
+      <button onclick="submeterManualmente()" class="w-full sm:w-auto bg-[#ff6b57] hover:bg-[#ff6b57]/90 text-slate-950 px-6 py-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-lg">
+        <i data-lucide="check-circle" class="w-4 h-4"></i> Terminar e Guardar Respostas (.json)
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const TEMPO_LIMITE_SEGUNDOS = 10 * 60; // 10 minutos = 600 segundos
+    const STORAGE_PREFIX = 'quartis_diagramas_pratico_v1';
+    let avaliacaoEncerrada = false;
+    let intervaloTimer = null;
+
+    // Estrutura interna de dados do aluno
+    const estadoAluno = {
+      nome_aluno: "",
+      titulo_formulario: "Quartis e Diagramas de Extremos e Quartis - Prática",
+      data_submissao: "",
+      motivo_encerramento: "Submissão manual pelo aluno",
+      monitorizacao: {
+        total_saidas_tela: 0,
+        registo_saidas: []
+      },
+      respostas_selecionadas: {}
+    };
+
+    // =================================================================
+    // TEMPORIZADOR DE 10 MINUTOS E ENCERRAMENTO DEFINITIVO
+    // =================================================================
+    function iniciarTemporizador() {
+      let horaInicio = localStorage.getItem(`${STORAGE_PREFIX}_inicio_timer`);
+      if (!horaInicio) {
+        horaInicio = Date.now().toString();
+        localStorage.setItem(`${STORAGE_PREFIX}_inicio_timer`, horaInicio);
+      }
+
+      const inicioMs = parseInt(horaInicio, 10);
+
+      function atualizarRelogio() {
+        if (avaliacaoEncerrada) return;
+
+        const decorridosSeg = Math.floor((Date.now() - inicioMs) / 1000);
+        const restantesSeg = Math.max(0, TEMPO_LIMITE_SEGUNDOS - decorridosSeg);
+
+        const min = String(Math.floor(restantesSeg / 60)).padStart(2, '0');
+        const seg = String(restantesSeg % 60).padStart(2, '0');
+
+        const badgeTempo = document.getElementById('badge-tempo');
+        if (badgeTempo) {
+          badgeTempo.innerText = `⏱ ${min}:${seg}`;
+          if (restantesSeg <= 90) {
+            badgeTempo.className = "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-600 animate-pulse flex items-center gap-1";
+          }
+        }
+
+        if (restantesSeg === 0) {
+          clearInterval(intervaloTimer);
+          encerrarPorTempoEsgotado();
+        }
+      }
+
+      atualizarRelogio();
+      intervaloTimer = setInterval(atualizarRelogio, 1000);
+    }
+
+    function encerrarPorTempoEsgotado() {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.motivo_encerramento = "Tempo limite de 10 minutos esgotado (descarregamento automático)";
+      estadoAluno.data_submissao = new Date().toISOString();
+      descarregarResumoJSON(true);
+      bloquearDefinitivamente(
+        "Tempo Esgotado (10:00)",
+        "Os 10 minutos terminaram. O teu ficheiro <strong>.json</strong> foi descarregado automaticamente. Envia esse ficheiro ao professor."
+      );
+    }
+
+    function submeterManualmente() {
+      if (avaliacaoEncerrada) return;
+
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      if (!nomeInput) {
+        alert("Por favor, escreve o teu nome no cabeçalho antes de submeter.");
+        document.getElementById('nome-aluno-header').focus();
+        return;
+      }
+
+      const confirmar = confirm("Tens a certeza que queres terminar e submeter? Depois de submeteres não poderás voltar a alterar as respostas.");
+      if (!confirmar) return;
+
+      estadoAluno.motivo_encerramento = "Submissão manual pelo aluno";
+      estadoAluno.data_submissao = new Date().toISOString();
+      descarregarResumoJSON(false);
+      bloquearDefinitivamente(
+        "Avaliação Submetida e Bloqueada",
+        "O teu ficheiro <strong>.json</strong> foi descarregado. Não te esqueças de <strong>enviar esse ficheiro ao professor</strong>. Já não é possível alterar respostas."
+      );
+    }
+
+    function bloquearDefinitivamente(titulo, mensagem) {
+      avaliacaoEncerrada = true;
+      clearInterval(intervaloTimer);
+
+      localStorage.setItem(`${STORAGE_PREFIX}_encerrada`, 'true');
+      localStorage.setItem(`${STORAGE_PREFIX}_motivo`, estadoAluno.motivo_encerramento);
+      if (!localStorage.getItem(`${STORAGE_PREFIX}_data_sub`)) {
+        localStorage.setItem(`${STORAGE_PREFIX}_data_sub`, estadoAluno.data_submissao || new Date().toISOString());
+      }
+
+      document.querySelectorAll('#conteudo-principal input, #conteudo-principal button').forEach(el => {
+        el.disabled = true;
+      });
+
+      document.getElementById('titulo-encerramento').innerText = titulo;
+      document.getElementById('mensagem-encerramento').innerHTML = mensagem;
+      document.getElementById('ecra-terminado').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA, MINIMIZAR E FECHO DA JANELA
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaTela(motivo, forcarSemDebounce = false) {
+      if (avaliacaoEncerrada) return;
+      const agora = Date.now();
+      if (!forcarSemDebounce && (agora - ultimoRegistoSaida < 800)) return;
+      ultimoRegistoSaida = agora;
+
+      estadoAluno.monitorizacao.total_saidas_tela += 1;
+      estadoAluno.monitorizacao.registo_saidas.push({
+        saida_numero: estadoAluno.monitorizacao.total_saidas_tela,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem(`${STORAGE_PREFIX}_mon`, JSON.stringify(estadoAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = estadoAluno.monitorizacao.total_saidas_tela;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da tela: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaTela("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaTela("Perda de foco da janela (abertura de outra janela/app)");
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!avaliacaoEncerrada) {
+        registarSaidaTela("Fecho ou recarregamento da página/navegador", true);
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // =================================================================
+    // IMAGENS SVG DOS DIAGRAMAS DE EXTREMOS E QUARTIS
+    // =================================================================
+    const SVG_DIAGRAMA_SIMPLES = `
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff] mb-2">Diagrama de Extremos e Quartis — Ping nas Partidas (ms)</span>
+        <svg viewBox="0 0 440 120" class="w-full max-w-md h-auto">
+          <line x1="30" y1="88" x2="410" y2="88" stroke="#64748b" stroke-width="1.5"/>
+          <!-- Escala 10 a 50 (cada unidade = 9px a partir de x=40) -->
+          <text x="40" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">10</text>
+          <text x="130" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">20</text>
+          <text x="220" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">30</text>
+          <text x="310" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">40</text>
+          <text x="400" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">50</text>
+          <!-- Min=12 (58), Q1=18 (112), Med=22 (148), Q3=30 (220), Max=46 (364) -->
+          <line x1="58" y1="48" x2="112" y2="48" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="58" y1="36" x2="58" y2="60" stroke="#00e5ff" stroke-width="2.5"/>
+          <rect x="112" y="30" width="108" height="36" fill="#00e5ff" fill-opacity="0.2" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="148" y1="30" x2="148" y2="66" stroke="#ff6b57" stroke-width="3"/>
+          <line x1="220" y1="48" x2="364" y2="48" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="364" y1="36" x2="364" y2="60" stroke="#00e5ff" stroke-width="2.5"/>
+          <text x="58" y="22" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">Mín=12</text>
+          <text x="112" y="22" fill="#00e5ff" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Q₁=18</text>
+          <text x="148" y="22" fill="#ff6b57" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Med=22</text>
+          <text x="220" y="22" fill="#00e5ff" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Q₃=30</text>
+          <text x="364" y="22" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">Máx=46</text>
+        </svg>
+      </div>
+    `;
+
+    const SVG_DIAGRAMA_PARALELO = `
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff] mb-2">Diagramas Paralelos — Tempo de Instalação de Jogos (min)</span>
+        <svg viewBox="0 0 440 165" class="w-full max-w-md h-auto">
+          <!-- Eixo 0 a 60 (cada min = 6px a partir de x=40) -->
+          <line x1="40" y1="138" x2="400" y2="138" stroke="#64748b" stroke-width="1.5"/>
+          <text x="40" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">0</text>
+          <text x="100" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">10</text>
+          <text x="160" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">20</text>
+          <text x="220" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">30</text>
+          <text x="280" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">40</text>
+          <text x="340" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">50</text>
+          <text x="400" y="153" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">60</text>
+
+          <!-- PC 1: Min=5 (70), Q1=10 (100), Med=15 (130), Q3=20 (160), Max=30 (220) -->
+          <text x="44" y="22" fill="#00e5ff" font-size="11" font-weight="bold">PC 1 (SSD)</text>
+          <line x1="70" y1="41" x2="100" y2="41" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="70" y1="32" x2="70" y2="50" stroke="#00e5ff" stroke-width="2.5"/>
+          <rect x="100" y="28" width="60" height="26" fill="#00e5ff" fill-opacity="0.2" stroke="#00e5ff" stroke-width="2"/>
+          <line x1="130" y1="28" x2="130" y2="54" stroke="#ff6b57" stroke-width="2.5"/>
+          <line x1="160" y1="41" x2="220" y2="41" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="220" y1="32" x2="220" y2="50" stroke="#00e5ff" stroke-width="2.5"/>
+
+          <!-- PC 2: Min=15 (130), Q1=25 (190), Med=35 (250), Q3=45 (310), Max=55 (370) -->
+          <text x="44" y="76" fill="#fbbf24" font-size="11" font-weight="bold">PC 2 (HDD)</text>
+          <line x1="130" y1="95" x2="190" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+          <line x1="130" y1="86" x2="130" y2="104" stroke="#fbbf24" stroke-width="2.5"/>
+          <rect x="190" y="82" width="120" height="26" fill="#fbbf24" fill-opacity="0.2" stroke="#fbbf24" stroke-width="2"/>
+          <line x1="250" y1="82" x2="250" y2="108" stroke="#ff6b57" stroke-width="2.5"/>
+          <line x1="310" y1="95" x2="370" y2="95" stroke="#fbbf24" stroke-width="2.5"/>
+          <line x1="370" y1="86" x2="370" y2="104" stroke="#fbbf24" stroke-width="2.5"/>
+        </svg>
+      </div>
+    `;
+
+    const SVG_ESBOÇO_DESENHO = `
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff] mb-2">Esboço — Tempo de Sessão (minutos)</span>
+        <svg viewBox="0 0 440 120" class="w-full max-w-md h-auto">
+          <line x1="30" y1="88" x2="410" y2="88" stroke="#64748b" stroke-width="1.5"/>
+          <!-- Escala 0 a 100 (cada 10 min = 36px a partir de x=40) -->
+          <text x="40" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">0</text>
+          <text x="112" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">20</text>
+          <text x="184" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">40</text>
+          <text x="256" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">60</text>
+          <text x="328" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">80</text>
+          <text x="400" y="106" fill="#94a3b8" font-size="10" font-family="monospace" text-anchor="middle">100</text>
+          <!-- Min=20 (112), Q1=30 (148), Med=45 (202), Q3=60 (256), Max=85 (346) -->
+          <line x1="112" y1="48" x2="148" y2="48" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="112" y1="36" x2="112" y2="60" stroke="#00e5ff" stroke-width="2.5"/>
+          <rect x="148" y="30" width="108" height="36" fill="#00e5ff" fill-opacity="0.2" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="202" y1="30" x2="202" y2="66" stroke="#ff6b57" stroke-width="3"/>
+          <line x1="256" y1="48" x2="346" y2="48" stroke="#00e5ff" stroke-width="2.5"/>
+          <line x1="346" y1="36" x2="346" y2="60" stroke="#00e5ff" stroke-width="2.5"/>
+          <text x="112" y="22" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">20</text>
+          <text x="148" y="22" fill="#00e5ff" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Q₁=30</text>
+          <text x="202" y="22" fill="#ff6b57" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Med=45</text>
+          <text x="256" y="22" fill="#00e5ff" font-size="10" font-family="monospace" font-weight="bold" text-anchor="middle">Q₃=60</text>
+          <text x="346" y="22" fill="#cbd5e1" font-size="10" font-family="monospace" text-anchor="middle">85</text>
+        </svg>
+      </div>
+    `;
+
+    // =================================================================
+    // QUESTÕES ORGANIZADAS POR TÓPICOS (Sem medidas de dispersão formais)
+    // =================================================================
+    function gerarHash(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const Topicos = [
+      {
+        id: "topico1",
+        titulo: "Tópico 1 — Quartis e os 4 Blocos de 25%",
+        descricao: "Perceber como os quartis dividem os dados ordenados em quatro partes.",
+        icone: "layers",
+        questoes: [
+          {
+            id: "q1",
+            numero: 1,
+            enunciado: "Num conjunto de dados ordenados, o que fazem os quartis (Q₁, Mediana / Q₂ e Q₃)?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "Dividem os dados em 4 partes, correspondendo cada parte a cerca de 25% dos dados.",
+              "Dividem os dados em 10 partes iguais.",
+              "Mostram apenas o valor mais alto e o mais baixo.",
+              "Servem apenas para calcular a média."
+            ],
+            chaveValidacao: gerarHash("q1_0")
+          },
+          {
+            id: "q2",
+            numero: 2,
+            enunciado: "Se num teste a mediana (Q₂) foi 12 valores e o 3.º quartil (Q₃) foi 16 valores, o que significa dizer que Q₃ = 16?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "Que ninguém teve nota superior a 16.",
+              "Que pelo menos 75% dos alunos tiveram nota até 16 valores (e no máximo 25% tiveram acima de 16).",
+              "Que exatamente 3 alunos tiveram nota 16.",
+              "Que a média foi 16."
+            ],
+            chaveValidacao: gerarHash("q2_1")
+          }
+        ]
+      },
+      {
+        id: "topico2",
+        titulo: "Tópico 2 — Desenhar um Diagrama de Extremos e Quartis",
+        descricao: "Como montar o desenho corretamente no papel ou na calculadora.",
+        icone: "pencil-ruler",
+        questoes: [
+          {
+            id: "q3",
+            numero: 3,
+            enunciado: "Observa o diagrama abaixo. Quais são os 5 valores usados para o desenhar?",
+            detalhe: "",
+            svg: SVG_ESBOÇO_DESENHO,
+            opcoes: [
+              "Mínimo = 20 ; Q₁ = 30 ; Mediana = 45 ; Q₃ = 60 ; Máximo = 85.",
+              "Mínimo = 0 ; Q₁ = 20 ; Mediana = 40 ; Q₃ = 80 ; Máximo = 100.",
+              "Mínimo = 30 ; Q₁ = 20 ; Mediana = 45 ; Q₃ = 85 ; Máximo = 60.",
+              "Apenas três valores: 30, 45 e 60."
+            ],
+            chaveValidacao: gerarHash("q3_0")
+          },
+          {
+            id: "q4",
+            numero: 4,
+            enunciado: "Se os teus dados tiverem valores entre 230 e 280 e fores desenhar o diagrama à mão numa folha, o que faz sentido fazer no eixo?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "Desenhar 280 traços colados de 1 em 1.",
+              "Usar uma escala com saltos maiores (ex.: de 20 em 20) ou uma ruptura/mola no início do eixo para não desperdiçar espaço vazio até aos 230.",
+              "Não colocar números no eixo.",
+              "Colocar o máximo à esquerda e o mínimo à direita."
+            ],
+            chaveValidacao: gerarHash("q4_1")
+          },
+          {
+            id: "q5",
+            numero: 5,
+            enunciado: "O que é obrigatório ao desenhar um diagrama de extremos e quartis no caderno ou numa folha de exame?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "Apenas desenhar o retângulo sem eixo nem legenda.",
+              "Ter um eixo com escala coerente e legenda do que está a ser medido, respeitando a ordem Mín ≤ Q₁ ≤ Mediana ≤ Q₃ ≤ Máx.",
+              "Pintar os dois bigodes da mesma cor e apagar a mediana.",
+              "Começar sempre no zero sem indicar unidade de medida."
+            ],
+            chaveValidacao: gerarHash("q5_1")
+          }
+        ]
+      },
+      {
+        id: "topico3",
+        titulo: "Tópico 3 — Interpretar Diagramas de Extremos e Quartis",
+        descricao: "Ler onde estão os dados (localização) e se estão mais juntos ou mais espalhados.",
+        icone: "eye",
+        questoes: [
+          {
+            id: "q6",
+            numero: 6,
+            enunciado: "Observa o diagrama do ping nas partidas (em ms):",
+            detalhe: "Qual é o valor da mediana e onde ficam os 50% centrais das partidas?",
+            svg: SVG_DIAGRAMA_SIMPLES,
+            opcoes: [
+              "Mediana = 22 ms; os 50% centrais ficam na caixa entre 18 ms e 30 ms.",
+              "Mediana = 30 ms; os 50% centrais ficam entre 12 ms e 22 ms.",
+              "Mediana = 18 ms; os 50% centrais ficam entre 30 ms e 46 ms.",
+              "Mediana = 46 ms; os 50% centrais ficam entre 10 ms e 50 ms."
+            ],
+            chaveValidacao: gerarHash("q6_0")
+          },
+          {
+            id: "q7",
+            numero: 7,
+            enunciado: "No mesmo diagrama do ping, o bigode da direita (de 30 ms até 46 ms) é mais comprido do que o bigode da esquerda (de 12 ms até 18 ms). O que significa isso?",
+            detalhe: "",
+            svg: SVG_DIAGRAMA_SIMPLES,
+            opcoes: [
+              "Que existem mais partidas no bigode da direita do que no da esquerda.",
+              "Que ambos têm cerca de 25% das partidas, mas os 25% mais lentos estão mais espalhados do que os 25% mais rápidos.",
+              "Que a mediana está errada.",
+              "Que todas as partidas demoraram 46 ms."
+            ],
+            chaveValidacao: gerarHash("q7_1")
+          },
+          {
+            id: "q8",
+            numero: 8,
+            enunciado: "Observa os diagramas paralelos do PC 1 (SSD) e do PC 2 (HDD):",
+            detalhe: "Que leitura visual podemos fazer ao comparar os dois?",
+            svg: SVG_DIAGRAMA_PARALELO,
+            opcoes: [
+              "O PC 1 tem tempos de instalação mais baixos (mais à esquerda) e os dados do meio estão mais juntos (caixa mais estreita) do que no PC 2.",
+              "O PC 2 é mais rápido do que o PC 1 porque o seu máximo chega a 55 min.",
+              "A mediana do PC 1 é 20 min e a do PC 2 é 15 min.",
+              "Os dois computadores têm a mesma mediana."
+            ],
+            chaveValidacao: gerarHash("q8_0")
+          }
+        ]
+      }
+    ];
+
+    function renderizarTopicosEQuestoes() {
+      const container = document.getElementById('container-topicos');
+      container.innerHTML = Topicos.map((topico) => `
+        <section class="card-dark p-6 rounded-2xl space-y-4">
+          <div class="border-b border-[#26334d] pb-3 space-y-1">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="${topico.icone}" class="w-4 h-4 text-[#ff6b57]"></i> ${topico.titulo}
+            </h2>
+            <p class="text-xs text-slate-400">${topico.descricao}</p>
+          </div>
+
+          <div class="space-y-4">
+            ${topico.questoes.map((q) => `
+              <div class="bg-slate-900/90 p-5 rounded-xl border border-[#26334d] space-y-3">
+                <div class="space-y-2">
+                  <p class="font-bold text-white text-sm">
+                    <span class="text-[#ff6b57] mr-1">${q.numero}.</span> ${q.enunciado} <span class="text-rose-500">*</span>
+                  </p>
+                  ${q.detalhe ? `<pre class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs text-slate-300 font-sans whitespace-pre-line leading-relaxed">${q.detalhe}</pre>` : ''}
+                  ${q.svg ? q.svg : ''}
+                </div>
+                
+                <div class="space-y-2 pt-1">
+                  ${q.opcoes.map((opcao, idx) => `
+                    <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-[#00e5ff]/50 cursor-pointer transition text-xs text-slate-200">
+                      <input type="radio" id="${q.id}_opt_${idx}" name="${q.id}" value="${idx}" onchange="guardarResposta('${q.id}', ${idx})" class="mt-0.5 accent-[#00e5ff]">
+                      <span>${opcao}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function guardarNomeAluno(nome) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.nome_aluno = nome;
+      localStorage.setItem(`${STORAGE_PREFIX}_nome`, nome);
+    }
+
+    function guardarResposta(questaoId, indiceOpcao) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.respostas_selecionadas[questaoId] = indiceOpcao;
+      localStorage.setItem(`${STORAGE_PREFIX}_resp`, JSON.stringify(estadoAluno.respostas_selecionadas));
+    }
+
+    // =================================================================
+    // EXPORTAÇÃO DO RELATÓRIO .JSON (Sem mostrar resultados ao aluno)
+    // =================================================================
+    function descarregarResumoJSON(automatico = false) {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      const nomeFinal = nomeInput || estadoAluno.nome_aluno || "Sem_Nome";
+
+      let totalPerguntas = 0;
+      let certas = 0;
+      let erradas = 0;
+      let naoRespondidas = 0;
+      const detalheRespostas = [];
+
+      Topicos.forEach((topico) => {
+        topico.questoes.forEach((q) => {
+          totalPerguntas++;
+          const escolhidaIdx = estadoAluno.respostas_selecionadas[q.id];
+          if (escolhidaIdx === undefined || escolhidaIdx === null) {
+            naoRespondidas++;
+            detalheRespostas.push({
+              topico: topico.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: "Sem resposta",
+              estado: "Não respondida"
+            });
+          } else {
+            const acertou = gerarHash(`${q.id}_${escolhidaIdx}`) === q.chaveValidacao;
+            if (acertou) certas++;
+            else erradas++;
+
+            detalheRespostas.push({
+              topico: topico.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: q.opcoes[escolhidaIdx],
+              estado: acertou ? "Correta" : "Incorreta"
+            });
+          }
+        });
+      });
+
+      const relatorioFinal = {
+        nome_aluno: nomeFinal,
+        titulo_ficha: estadoAluno.titulo_formulario,
+        data_submissao: estadoAluno.data_submissao || new Date().toISOString(),
+        motivo_encerramento: estadoAluno.motivo_encerramento,
+        resumo_avaliacao: {
+          total_perguntas: totalPerguntas,
+          acertou: certas,
+          errou: erradas,
+          nao_respondidas: naoRespondidas
+        },
+        monitorizacao_tela: {
+          total_saidas_tela: estadoAluno.monitorizacao.total_saidas_tela,
+          registo_saidas: estadoAluno.monitorizacao.registo_saidas
+        },
+        detalhe_respostas: detalheRespostas
+      };
+
+      const jsonStr = JSON.stringify(relatorioFinal, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const nomeFicheiro = `respostas_quartis_diagramas_${nomeFinal.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização
+    window.onload = function() {
+      renderizarTopicosEQuestoes();
+
+      const nomeGuardado = localStorage.getItem(`${STORAGE_PREFIX}_nome`);
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        estadoAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem(`${STORAGE_PREFIX}_mon`);
+      if (monGuardada) {
+        estadoAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+        if (estadoAluno.monitorizacao.total_saidas_tela > 0) {
+          document.getElementById('alerta-foco').classList.remove('hidden');
+        }
+      }
+
+      const respGuardadas = localStorage.getItem(`${STORAGE_PREFIX}_resp`);
+      if (respGuardadas) {
+        estadoAluno.respostas_selecionadas = JSON.parse(respGuardadas);
+        Object.entries(estadoAluno.respostas_selecionadas).forEach(([qId, idx]) => {
+          const radio = document.getElementById(`${qId}_opt_${idx}`);
+          if (radio) radio.checked = true;
+        });
+      }
+
+      const jaEncerrada = localStorage.getItem(`${STORAGE_PREFIX}_encerrada`);
+      if (jaEncerrada === 'true') {
+        estadoAluno.motivo_encerramento = localStorage.getItem(`${STORAGE_PREFIX}_motivo`) || "Avaliação já submetida anteriormente";
+        estadoAluno.data_submissao = localStorage.getItem(`${STORAGE_PREFIX}_data_sub`) || new Date().toISOString();
+        bloquearDefinitivamente(
+          "Avaliação Já Submetida",
+          "Já submeteste esta ficha anteriormente. As respostas estão bloqueadas para edição. Podes voltar a descarregar o teu ficheiro <strong>.json</strong> abaixo."
+        );
+        return;
+      }
+
+      lucide.createIcons();
+      iniciarTemporizador();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratório Estatístico - 2.2 Tipos de Inquéritos</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída desta página/separador. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+    
+    <!-- CABEÇALHO DA APLICAÇÃO COM CAMPO PARA O NOME -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — 10.º Ano Profissional</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da página: 0
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="check-circle-2" class="text-[#ff6b57]"></i> 2.2 Tipos de Inquéritos (V/F)
+        </h1>
+        <p class="text-xs text-slate-400">Formas de Recolha de Dados no Terreno</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO / GRUPO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno / Grupo:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Ex: João Silva / Grupo 1" class="w-full sm:w-56 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button onclick="descarregarResumoJSON()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Guardar Respostas (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO 2.2 TIPOS DE INQUÉRITOS -->
+    <main class="card-dark p-6 rounded-2xl space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="bg-[#ff6b57] text-white rounded-lg px-2.5 py-0.5 text-xs">2.2</span>
+          Formas de Recolha de Dados no Terreno
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">Responde Verdadeiro (V) ou Falso (F) com base nas formas de recolha de informação.</p>
+      </div>
+
+      <!-- QUADRO SÍNTESE -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="bg-slate-900 p-4 rounded-xl border border-[#26334d]">
+          <h3 class="font-bold text-[#00e5ff] mb-1">1. Questionários (Forms / Papel)</h3>
+          <p class="text-slate-400">Rápido e direto via QR Code/link. Entra diretamente na base de dados.</p>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-[#26334d]">
+          <h3 class="font-bold text-[#ff6b57] mb-1">2. Entrevistas Presenciais</h3>
+          <p class="text-slate-400">Perguntas diretas quando são precisas respostas mais detalhadas.</p>
+        </div>
+        <div class="bg-slate-900 p-4 rounded-xl border border-[#26334d]">
+          <h3 class="font-bold text-emerald-400 mb-1">3. Medição Automática / Logs</h3>
+          <p class="text-slate-400">Recolha por sensores, registos de rede ou cliques sem perguntar nada a ninguém.</p>
+        </div>
+      </div>
+
+      <div id="container-exercicios-2-2" class="space-y-4">
+        <!-- Gerado dinamicamente no JS -->
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    // Estrutura de respostas dos alunos com metadados e monitorização
+    const respostasAluno = {
+      nome_aluno: "",
+      exercicio: "2.2 Tipos de Inquéritos (V/F)",
+      data_submissao: new Date().toISOString(),
+      monitorizacao: {
+        total_saidas_foco: 0,
+        registo_saidas: []
+      },
+      respostas: {}
+    };
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA DA PÁGINA / PERDA DE FOCO
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaPagina(motivo) {
+      const agora = Date.now();
+      if (agora - ultimoRegistoSaida < 800) return;
+      ultimoRegistoSaida = agora;
+
+      respostasAluno.monitorizacao.total_saidas_foco += 1;
+      respostasAluno.monitorizacao.registo_saidas.push({
+        numero: respostasAluno.monitorizacao.total_saidas_foco,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem('monitorizacao_ex2_2', JSON.stringify(respostasAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = respostasAluno.monitorizacao.total_saidas_foco;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da página: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaPagina("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaPagina("Perda de foco da janela");
+    });
+
+    function guardarNomeAluno(nome) {
+      respostasAluno.nome_aluno = nome;
+      localStorage.setItem('nome_aluno_ex2_2', nome);
+    }
+
+    // DADOS E GERADOR 2.2 (Sem respostas nem explicações expostas no código)
+    const Ex2_2 = [
+      { id: 1, afirmativa: "Um formulário Google Forms permite recolher dados rapidamente através de um QR Code." },
+      { id: 2, afirmativa: "A recolha de logs num servidor de rede requer fazer perguntas presenciais aos utilizadores." },
+      { id: 3, afirmativa: "As entrevistas presenciais são indicadas quando precisamos de respostas mais detalhadas." },
+      { id: 4, afirmativa: "Os sensores de temperatura do hardware realizam recolha de informação automática." }
+    ];
+
+    function carregar2_2() {
+      const container = document.getElementById('container-exercicios-2-2');
+      container.innerHTML = Ex2_2.map((e) => `
+        <div class="bg-slate-900 p-4 rounded-xl border border-[#26334d] space-y-3 text-xs">
+          <p class="font-bold text-white text-sm">${e.id}. ${e.afirmativa}</p>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" id="q2_2_${e.id}_V" name="vf_${e.id}" value="V" onchange="guardarResposta('q2_2_${e.id}', 'V')"> Verdadeiro (V)
+            </label>
+            <label class="flex items-center gap-1.5 cursor-pointer">
+              <input type="radio" id="q2_2_${e.id}_F" name="vf_${e.id}" value="F" onchange="guardarResposta('q2_2_${e.id}', 'F')"> Falso (F)
+            </label>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function guardarResposta(chave, valor) {
+      respostasAluno.respostas[chave] = valor;
+      localStorage.setItem('respostas_ex2_2', JSON.stringify(respostasAluno.respostas));
+    }
+
+    function descarregarResumoJSON() {
+      const nomeDigitado = document.getElementById('nome-aluno-header').value;
+      respostasAluno.nome_aluno = nomeDigitado || "Sem_Nome";
+      respostasAluno.data_submissao = new Date().toISOString();
+
+      const jsonStr = JSON.stringify(respostasAluno, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      
+      const nomeFicheiro = `respostas_2_2_${respostasAluno.nome_aluno.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização ao carregar a página
+    window.onload = function() {
+      carregar2_2();
+
+      const nomeGuardado = localStorage.getItem('nome_aluno_ex2_2');
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        respostasAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem('monitorizacao_ex2_2');
+      if (monGuardada) {
+        respostasAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+      }
+
+      const respGuardadas = localStorage.getItem('respostas_ex2_2');
+      if (respGuardadas) {
+        respostasAluno.respostas = JSON.parse(respGuardadas);
+        Object.entries(respostasAluno.respostas).forEach(([chave, valor]) => {
+          const radio = document.getElementById(`${chave}_${valor}`);
+          if (radio) radio.checked = true;
+        });
+      }
+
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>

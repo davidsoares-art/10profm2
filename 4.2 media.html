@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Média Estatística - Avaliação Interativa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <!-- ECRÃ DE ENCERRAMENTO (QUANDO O TEMPO TERMINA OU APÓS SUBMISSÃO) -->
+  <div id="ecra-terminado" class="hidden fixed inset-0 z-50 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-dark max-w-md w-full p-8 rounded-2xl border-t-4 border-t-[#ff6b57] text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/40 text-[#00e5ff] flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 id="titulo-encerramento" class="text-xl font-extrabold text-white">Avaliação Terminada</h2>
+      <p id="mensagem-encerramento" class="text-xs text-slate-300 leading-relaxed">
+        O teu ficheiro <strong>.json</strong> foi descarregado automaticamente para o teu computador. Envia esse ficheiro ao professor e já podes fechar esta janela.
+      </p>
+      <div class="pt-2">
+        <button onclick="descarregarResumoJSON(true)" class="w-full bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Descarregar novamente (.json)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="conteudo-principal" class="max-w-4xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída desta página/separador. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+
+    <!-- INDICAÇÃO INICIAL OBRIGATÓRIA -->
+    <div class="bg-[#00e5ff]/10 border border-[#00e5ff]/40 p-4 rounded-2xl text-xs flex items-start gap-3 shadow-lg">
+      <i data-lucide="info" class="w-5 h-5 text-[#00e5ff] shrink-0 mt-0.5"></i>
+      <div class="space-y-1 text-slate-200">
+        <p class="font-bold text-[#00e5ff] uppercase tracking-wider text-[11px]">Instruções Importantes:</p>
+        <p>
+          1. Escreve o teu <strong>nome</strong> no cabeçalho abaixo antes de começares.<br>
+          2. Tens <strong>25 minutos</strong> para responder às 4 secções. Depois de responderes às perguntas, clica em <strong>"Submeter / Guardar (.json)"</strong> para descarregar o ficheiro e <strong>envia-o ao professor</strong>.<br>
+          3. Se o tempo terminar, o programa descarrega o ficheiro automaticamente e encerra a atividade.
+        </p>
+      </div>
+    </div>
+    
+    <!-- CABEÇALHO COM TEMPORIZADOR, NOME E EXPORTAÇÃO -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — Estatística</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da tela: 0
+          </span>
+          <span id="badge-tempo" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-[#00e5ff] border border-[#00e5ff]/40 flex items-center gap-1">
+            ⏱ 25:00
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="calculator" class="text-[#ff6b57]"></i> Cálculo e Propriedades da Média
+        </h1>
+        <p class="text-xs text-slate-400">Dados em bruto, frequências absolutas, relativas e dados agrupados em classes</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Escreve o teu nome..." class="w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button id="btn-submeter" onclick="submeterManualmente()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Submeter / Guardar (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- NAVEGAÇÃO ENTRE SECÇÕES -->
+    <nav id="nav-secoes" class="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <!-- Botões das secções gerados dinamicamente -->
+    </nav>
+
+    <!-- ÁREA DA SECÇÃO ATIVA -->
+    <main id="container-secao-ativa" class="card-dark p-6 rounded-2xl space-y-6">
+      <!-- Conteúdo gerado dinamicamente -->
+    </main>
+
+    <!-- CONTROLOS DE NAVEGAÇÃO INFERIOR -->
+    <div class="flex items-center justify-between pt-2">
+      <button id="btn-anterior" onclick="mudarSecao(-1)" class="bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-white px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Secção Anterior
+      </button>
+
+      <span id="indicador-pagina" class="text-xs font-bold text-slate-400">Secção 1 de 4</span>
+
+      <button id="btn-seguinte" onclick="mudarSecao(1)" class="bg-[#ff6b57] hover:bg-[#ff6b57]/90 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2">
+        Próxima Secção <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+
+      <button id="btn-finalizar-rodape" onclick="submeterManualmente()" class="hidden bg-[#00e5ff] hover:bg-[#00e5ff]/90 text-slate-950 px-5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-2">
+        <i data-lucide="check-circle" class="w-4 h-4"></i> Concluir e Guardar (.json)
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const TEMPO_LIMITE_SEGUNDOS = 25 * 60; // 25 minutos = 1500 segundos
+    let avaliacaoEncerrada = false;
+    let intervaloTimer = null;
+    let secaoAtualIdx = 0;
+
+    // Estrutura interna de dados do aluno
+    const estadoAluno = {
+      nome_aluno: "",
+      titulo_formulario: "Cálculo e Propriedades da Média",
+      data_submissao: "",
+      motivo_encerramento: "Submissão manual pelo aluno",
+      monitorizacao: {
+        total_saidas_tela: 0,
+        registo_saidas: []
+      },
+      respostas_selecionadas: {}
+    };
+
+    // =================================================================
+    // TEMPORIZADOR DE 25 MINUTOS E ENCERRAMENTO AUTOMÁTICO
+    // =================================================================
+    function iniciarTemporizador() {
+      let horaInicio = localStorage.getItem('inicio_timer_media_est');
+      if (!horaInicio) {
+        horaInicio = Date.now().toString();
+        localStorage.setItem('inicio_timer_media_est', horaInicio);
+      }
+
+      const inicioMs = parseInt(horaInicio, 10);
+
+      function atualizarRelogio() {
+        if (avaliacaoEncerrada) return;
+
+        const decorridosSeg = Math.floor((Date.now() - inicioMs) / 1000);
+        const restantesSeg = Math.max(0, TEMPO_LIMITE_SEGUNDOS - decorridosSeg);
+
+        const min = String(Math.floor(restantesSeg / 60)).padStart(2, '0');
+        const seg = String(restantesSeg % 60).padStart(2, '0');
+
+        const badgeTempo = document.getElementById('badge-tempo');
+        if (badgeTempo) {
+          badgeTempo.innerText = `⏱ ${min}:${seg}`;
+          if (restantesSeg <= 120) {
+            badgeTempo.className = "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-600 animate-pulse flex items-center gap-1";
+          }
+        }
+
+        if (restantesSeg === 0) {
+          clearInterval(intervaloTimer);
+          encerrarPorTempoEsgotado();
+        }
+      }
+
+      atualizarRelogio();
+      intervaloTimer = setInterval(atualizarRelogio, 1000);
+    }
+
+    function encerrarPorTempoEsgotado() {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.motivo_encerramento = "Tempo limite de 25 minutos esgotado (descarregamento automático)";
+      descarregarResumoJSON(true);
+      bloquearEFecharAplicacao(
+        "Tempo Esgotado (25:00)",
+        "Os 25 minutos terminaram. O teu ficheiro <strong>.json</strong> foi descarregado automaticamente. Envia esse ficheiro ao professor."
+      );
+    }
+
+    function submeterManualmente() {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      if (!nomeInput) {
+        alert("Por favor, escreve o teu nome no cabeçalho antes de submeter.");
+        document.getElementById('nome-aluno-header').focus();
+        return;
+      }
+
+      estadoAluno.motivo_encerramento = "Submissão manual pelo aluno";
+      descarregarResumoJSON(false);
+      bloquearEFecharAplicacao(
+        "Respostas Guardadas com Sucesso!",
+        "O teu ficheiro <strong>.json</strong> foi descarregado. Não te esqueças de <strong>enviar esse ficheiro ao professor</strong>."
+      );
+    }
+
+    function bloquearEFecharAplicacao(titulo, mensagem) {
+      avaliacaoEncerrada = true;
+      clearInterval(intervaloTimer);
+
+      document.querySelectorAll('#conteudo-principal input, #conteudo-principal button').forEach(el => {
+        el.disabled = true;
+      });
+
+      document.getElementById('titulo-encerramento').innerText = titulo;
+      document.getElementById('mensagem-encerramento').innerHTML = mensagem;
+      document.getElementById('ecra-terminado').classList.remove('hidden');
+      lucide.createIcons();
+
+      setTimeout(() => {
+        try { window.close(); } catch (e) {}
+      }, 1500);
+    }
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA DA TELA / MUDANÇA DE JANELA
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaTela(motivo) {
+      if (avaliacaoEncerrada) return;
+      const agora = Date.now();
+      if (agora - ultimoRegistoSaida < 800) return;
+      ultimoRegistoSaida = agora;
+
+      estadoAluno.monitorizacao.total_saidas_tela += 1;
+      estadoAluno.monitorizacao.registo_saidas.push({
+        saida_numero: estadoAluno.monitorizacao.total_saidas_tela,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem('mon_media_est', JSON.stringify(estadoAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = estadoAluno.monitorizacao.total_saidas_tela;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da tela: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaTela("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaTela("Perda de foco da janela (abertura de outra janela/app)");
+    });
+
+    // =================================================================
+    // SECÇÕES E QUESTÕES DO FORMULÁRIO (Avaliação silenciosa)
+    // =================================================================
+    function gerarHash(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const Secoes = [
+      {
+        id: "sec1",
+        curto: "1. Dados em Bruto",
+        titulo: "Média a partir dos dados em bruto",
+        descricao: "",
+        questoes: [
+          {
+            id: "q1",
+            numero: 1,
+            enunciado: "Registou-se a idade de um grupo de 6 amigos. As idades são 23, 25, 27, 27, 28 e 30. Calcule a média das idades dos 6 amigos (arredondado às décimas).",
+            detalheHTML: "",
+            opcoes: ["27,6 anos", "32,3 anos", "25,4 anos", "26,7 anos"],
+            chaveValidacao: gerarHash("q1_3")
+          },
+          {
+            id: "q2",
+            numero: 2,
+            enunciado: "As alturas dos irmãos Marco, Henrique e João são, respetivamente 1,82 m, 1,74 m e 1,69 m. Qual é a média das suas alturas?",
+            detalheHTML: "",
+            opcoes: ["1,76", "1,78", "1,75", "1,81"],
+            chaveValidacao: gerarHash("q2_2")
+          },
+          {
+            id: "q3",
+            numero: 3,
+            enunciado: "A média de um conjunto de dados está sempre entre o valor da variável mínimo e o valor da variável máximo?",
+            detalheHTML: `<p class="text-xs text-slate-300">Exemplo: Considera as classificações dos testes de um aluno na disciplina de matemática: 8, 11, 14, 12, 15. Então a média está sempre entre o valor mínimo (8) e o valor máximo (15)?</p>`,
+            opcoes: ["Verdadeiro", "Falso"],
+            chaveValidacao: gerarHash("q3_0")
+          },
+          {
+            id: "q4",
+            numero: 4,
+            enunciado: "A média de um conjunto de dados onde os dados são sempre iguais ao mesmo valor é igual ao valor comum dos dados?",
+            detalheHTML: `<p class="text-xs text-slate-300">Exemplo: A média de 3 testes com classificação igual a 15 é 15?</p>`,
+            opcoes: ["Verdadeiro", "Falso"],
+            chaveValidacao: gerarHash("q4_0")
+          },
+          {
+            id: "q5",
+            numero: 5,
+            enunciado: "A média do conjunto de dados recolhidos no estudo estatístico sobre marcas de carro preferidos: \"Ferrari\", \"Toyota\", \"Volkswagen\", \"BYD\", \"Tesla\", \"BMW\", \"Ferrari\", é",
+            detalheHTML: "",
+            opcoes: [
+              "Ferrari, pois é o dado que aparece mais vezes.",
+              "Não existe, pois só é possível calcular a média de dados numéricos.",
+              "Ferrari, pois numa variável nominal, a média é o valor com mais frequência."
+            ],
+            chaveValidacao: gerarHash("q5_1")
+          },
+          {
+            id: "q6",
+            numero: 6,
+            enunciado: "A média é sempre uma das modalidades da variável. Exemplo: A média da classificação de dois testes: 15 e 14 é igual a uma das classificações obtidas.",
+            detalheHTML: "",
+            opcoes: ["Verdadeiro", "Falso"],
+            chaveValidacao: gerarHash("q6_1")
+          }
+        ]
+      },
+      {
+        id: "sec2",
+        curto: "2. Freq. Absoluta",
+        titulo: "Média de um conjunto de dados pela frequência absoluta",
+        descricao: "Para calcular a média a partir das frequências absolutas:\n1) Calcular o somatório xᵢ · nᵢ (modalidade × frequência absoluta desse dado)\n2) Dividir por N (o total de dados)",
+        questoes: [
+          {
+            id: "q7",
+            numero: 7,
+            enunciado: "Na seguinte tabela estão registados o número de golos sofridos por uma equipa de futebol, por jogo durante o torneio. A média é:",
+            detalheHTML: `
+              <div class="overflow-x-auto">
+                <table class="w-full max-w-md text-xs text-center border border-slate-700 rounded-lg overflow-hidden">
+                  <tr class="bg-slate-800 text-slate-200 font-bold">
+                    <td class="p-2 border border-slate-700 text-left">N.º de golos sofridos</td>
+                    <td class="p-2 border border-slate-700">0</td>
+                    <td class="p-2 border border-slate-700">1</td>
+                    <td class="p-2 border border-slate-700">2</td>
+                    <td class="p-2 border border-slate-700">3</td>
+                  </tr>
+                  <tr class="bg-slate-950 text-slate-300">
+                    <td class="p-2 border border-slate-700 text-left font-semibold">Frequência absoluta</td>
+                    <td class="p-2 border border-slate-700">5</td>
+                    <td class="p-2 border border-slate-700">8</td>
+                    <td class="p-2 border border-slate-700">5</td>
+                    <td class="p-2 border border-slate-700">2</td>
+                  </tr>
+                </table>
+              </div>
+            `,
+            opcoes: ["1,8 golos por jogo", "0,9 golos por jogo", "1,2 golos por jogo", "2,1 golos por jogo"],
+            chaveValidacao: gerarHash("q7_2")
+          },
+          {
+            id: "q8",
+            numero: 8,
+            enunciado: "Na tabela seguinte, está registado o número de golos marcados por uma equipa de futebol, por jogo durante um torneio. Determina a média de golos marcados pela equipa de futebol.",
+            detalheHTML: `
+              <div class="overflow-x-auto">
+                <table class="w-full max-w-xs text-xs text-center border border-slate-700 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr class="bg-slate-800 text-slate-200 font-bold">
+                      <th class="p-2 border border-slate-700">N.º de golos marcados</th>
+                      <th class="p-2 border border-slate-700">Frequência absoluta</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-slate-950 text-slate-300">
+                    <tr><td class="p-1.5 border border-slate-700">0</td><td class="p-1.5 border border-slate-700">6</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">1</td><td class="p-1.5 border border-slate-700">10</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">2</td><td class="p-1.5 border border-slate-700">4</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `,
+            opcoes: ["0,9 golos por jogo", "1,1 golos por jogo", "1 golo por jogo", "1,3 golos por jogo"],
+            chaveValidacao: gerarHash("q8_0")
+          }
+        ]
+      },
+      {
+        id: "sec3",
+        curto: "3. Freq. Relativa",
+        titulo: "Média a partir das frequências relativas",
+        descricao: "Para calcular a média de um conjunto de dados xᵢ com frequências relativas fᵢ, basta calcular o somatório xᵢ × fᵢ.",
+        questoes: [
+          {
+            id: "q9",
+            numero: 9,
+            enunciado: "Uma turma decidiu descobrir quantas músicas cada aluno ouve, em média, durante uma viagem de autocarro para a escola. Os resultados de um inquérito foram organizados na tabela abaixo. Qual é a média de músicas ouvidas por aluno?",
+            detalheHTML: `
+              <div class="overflow-x-auto">
+                <table class="w-full max-w-xs text-xs text-center border border-slate-700 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr class="bg-slate-800 text-slate-200 font-bold">
+                      <th class="p-2 border border-slate-700">Número de músicas</th>
+                      <th class="p-2 border border-slate-700">Frequência relativa</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-slate-950 text-slate-300">
+                    <tr><td class="p-1.5 border border-slate-700">2</td><td class="p-1.5 border border-slate-700">0,10</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">4</td><td class="p-1.5 border border-slate-700">0,20</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">6</td><td class="p-1.5 border border-slate-700">0,35</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">8</td><td class="p-1.5 border border-slate-700">0,25</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">10</td><td class="p-1.5 border border-slate-700">0,10</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `,
+            opcoes: ["6,1", "5,2", "4,8", "5,8"],
+            chaveValidacao: gerarHash("q9_0")
+          },
+          {
+            id: "q10",
+            numero: 10,
+            enunciado: "Numa turma, perguntou-se a 20 alunos qual era o número de fatias de pizza que costumavam comer ao jantar de sexta-feira. Os resultados foram organizados na tabela em baixo. Calcula a média de fatias de pizza consumidas pelos alunos.",
+            detalheHTML: `
+              <div class="overflow-x-auto">
+                <table class="w-full max-w-xs text-xs text-center border border-slate-700 rounded-lg overflow-hidden">
+                  <thead>
+                    <tr class="bg-slate-800 text-slate-200 font-bold">
+                      <th class="p-2 border border-slate-700">Número de fatias</th>
+                      <th class="p-2 border border-slate-700">Frequência relativa</th>
+                    </tr>
+                  </thead>
+                  <tbody class="bg-slate-950 text-slate-300">
+                    <tr><td class="p-1.5 border border-slate-700">1</td><td class="p-1.5 border border-slate-700">0,10</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">2</td><td class="p-1.5 border border-slate-700">0,25</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">3</td><td class="p-1.5 border border-slate-700">0,40</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">4</td><td class="p-1.5 border border-slate-700">0,20</td></tr>
+                    <tr><td class="p-1.5 border border-slate-700">5</td><td class="p-1.5 border border-slate-700">0,05</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            `,
+            opcoes: ["3,25", "1,4", "3", "2,85"],
+            chaveValidacao: gerarHash("q10_3")
+          }
+        ]
+      },
+      {
+        id: "sec4",
+        curto: "4. Dados em Classes",
+        titulo: "Valor aproximado de média de dados contínuos agrupados em classes",
+        descricao: "Quando os dados são do tipo quantitativo contínuo e estão agrupados em classes, só conseguimos obter uma estimativa da média.\nPara calcular a média, usamos sempre o ponto médio de cada classe (chamado a marca da classe).",
+        questoes: [
+          {
+            id: "q11",
+            numero: 11,
+            enunciado: "A envergadura é a distância, em centímetros, entre as pontas dos dedos das mãos quando se têm os braços abertos. Esta distância é igual à altura para algumas pessoas, mas para outras a envergadura é maior do que a altura ou vice-versa. Para estudar isso, analisou-se a envergadura de 44 rapazes. Os dados obtidos estão organizados por classes na seguinte tabela. Calcula o valor aproximado para a média usando as marcas de classe (arredondado às centésimas).",
+            detalheHTML: `
+              <div class="flex flex-col sm:flex-row items-center gap-6 bg-slate-950/60 p-4 rounded-xl border border-slate-800">
+                <!-- Ilustração vetorial da envergadura -->
+                <div class="flex flex-col items-center justify-center shrink-0 bg-slate-900 p-3 rounded-xl border border-slate-700">
+                  <svg width="170" height="165" viewBox="0 0 200 190" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustração da envergadura com braços abertos">
+                    <!-- Linhas tracejadas de medição nas pontas dos dedos -->
+                    <line x1="18" y1="22" x2="18" y2="78" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <line x1="182" y1="22" x2="182" y2="78" stroke="#00e5ff" stroke-width="1.5" stroke-dasharray="3 3"/>
+                    <!-- Seta dupla horizontal da envergadura -->
+                    <line x1="22" y1="30" x2="178" y2="30" stroke="#ff6b57" stroke-width="2"/>
+                    <polygon points="18,30 25,26 25,34" fill="#ff6b57"/>
+                    <polygon points="182,30 175,26 175,34" fill="#ff6b57"/>
+                    <text x="100" y="21" text-anchor="middle" fill="#ff6b57" font-size="10" font-weight="bold" font-family="sans-serif">ENVERGADURA</text>
+
+                    <!-- Silhueta humana com braços abertos -->
+                    <!-- Cabeça e pescoço -->
+                    <circle cx="100" cy="48" r="11" stroke="#e2e8f0" stroke-width="2" fill="#1e293b"/>
+                    <path d="M96 59 V65 H104 V59" stroke="#e2e8f0" stroke-width="2"/>
+                    <!-- Tronco e braços esticados -->
+                    <path d="M18 70 H85 L90 65 H110 L115 65 L182 70 V77 H115 V118 H85 V77 H18 Z" stroke="#e2e8f0" stroke-width="2" fill="#1e293b" stroke-linejoin="round"/>
+                    <!-- Calções -->
+                    <rect x="85" y="110" width="30" height="14" stroke="#e2e8f0" stroke-width="1.5" fill="#334155"/>
+                    <!-- Pernas e pés -->
+                    <path d="M87 124 L85 174 H78 V179 H95 V124" stroke="#e2e8f0" stroke-width="2" fill="#1e293b" stroke-linejoin="round"/>
+                    <path d="M113 124 L115 174 H122 V179 H105 V124" stroke="#e2e8f0" stroke-width="2" fill="#1e293b" stroke-linejoin="round"/>
+                  </svg>
+                  <span class="text-[10px] text-slate-400 mt-1 text-center">Distância entre pontas dos dedos</span>
+                </div>
+
+                <!-- Tabela de classes -->
+                <div class="overflow-x-auto w-full">
+                  <table class="w-full max-w-sm text-xs text-center border border-slate-700 rounded-lg overflow-hidden">
+                    <thead>
+                      <tr class="bg-slate-800 text-slate-200 font-bold">
+                        <th colspan="2" class="p-2 border border-slate-700 text-[#00e5ff]">Distância, em centímetros, entre as pontas dos dedos das mãos com os braços abertos</th>
+                      </tr>
+                      <tr class="bg-slate-800/80 text-slate-200 font-bold">
+                        <th class="p-2 border border-slate-700">Classes</th>
+                        <th class="p-2 border border-slate-700">N.º de alunos</th>
+                      </tr>
+                    </thead>
+                    <tbody class="bg-slate-950 text-slate-300">
+                      <tr><td class="p-1.5 border border-slate-700">[155, 160[</td><td class="p-1.5 border border-slate-700">2</td></tr>
+                      <tr><td class="p-1.5 border border-slate-700">[160, 165[</td><td class="p-1.5 border border-slate-700">6</td></tr>
+                      <tr><td class="p-1.5 border border-slate-700">[165, 170[</td><td class="p-1.5 border border-slate-700">14</td></tr>
+                      <tr><td class="p-1.5 border border-slate-700">[170, 175[</td><td class="p-1.5 border border-slate-700">10</td></tr>
+                      <tr><td class="p-1.5 border border-slate-700">[175, 180[</td><td class="p-1.5 border border-slate-700">8</td></tr>
+                      <tr><td class="p-1.5 border border-slate-700">[180, 185[</td><td class="p-1.5 border border-slate-700">4</td></tr>
+                      <tr class="bg-slate-900 font-bold text-white"><td class="p-1.5 border border-slate-700">Total</td><td class="p-1.5 border border-slate-700">44</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `,
+            opcoes: ["168,40", "170,32", "170,68", "171,45"],
+            chaveValidacao: gerarHash("q11_2") // 7510 / 44 = 170,68 (índice 2)
+          }
+        ]
+      }
+    ];
+
+    function renderizarNavegacao() {
+      const nav = document.getElementById('nav-secoes');
+      nav.innerHTML = Secoes.map((sec, idx) => {
+        const respondidasNaSecao = sec.questoes.filter(q => estadoAluno.respostas_selecionadas[q.id] !== undefined).length;
+        const totalNaSecao = sec.questoes.length;
+        const ativa = idx === secaoAtualIdx;
+
+        return `
+          <button onclick="irParaSecao(${idx})" class="p-3 rounded-xl border text-left transition flex flex-col justify-between gap-1 ${
+            ativa
+              ? 'bg-[#00e5ff]/15 border-[#00e5ff] text-white shadow-md'
+              : 'bg-slate-900/90 border-[#26334d] text-slate-400 hover:border-slate-600 hover:text-slate-200'
+          }">
+            <span class="text-xs font-bold truncate">${sec.curto}</span>
+            <span class="text-[10px] ${respondidasNaSecao === totalNaSecao ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+              ${respondidasNaSecao}/${totalNaSecao} respondidas
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderizarSecaoAtiva() {
+      const sec = Secoes[secaoAtualIdx];
+      const container = document.getElementById('container-secao-ativa');
+
+      container.innerHTML = `
+        <div class="border-b border-[#26334d] pb-4 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="bg-[#ff6b57] text-white rounded-lg px-2.5 py-0.5 text-xs font-bold">Secção ${secaoAtualIdx + 1} de ${Secoes.length}</span>
+            <h2 class="text-lg font-bold text-white">${sec.titulo}</h2>
+          </div>
+          ${sec.descricao ? `<p class="text-xs text-slate-300 bg-slate-900/90 p-3.5 rounded-xl border border-slate-800 whitespace-pre-line leading-relaxed">${sec.descricao}</p>` : ''}
+        </div>
+
+        <div class="space-y-5">
+          ${sec.questoes.map((q) => {
+            const selecionada = estadoAluno.respostas_selecionadas[q.id];
+            return `
+              <div class="bg-slate-900/90 p-5 rounded-xl border border-[#26334d] space-y-3">
+                <p class="font-bold text-white text-sm leading-relaxed">
+                  <span class="text-[#ff6b57] mr-1">${q.numero}.</span> ${q.enunciado} <span class="text-rose-500">*</span>
+                </p>
+                ${q.detalheHTML ? `<div class="py-1">${q.detalheHTML}</div>` : ''}
+                
+                <div class="space-y-2 pt-1">
+                  ${q.opcoes.map((opcao, idx) => `
+                    <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-[#00e5ff]/50 cursor-pointer transition text-xs text-slate-200">
+                      <input type="radio" id="${q.id}_opt_${idx}" name="${q.id}" value="${idx}" ${selecionada === idx ? 'checked' : ''} onchange="guardarResposta('${q.id}', ${idx})" class="mt-0.5 accent-[#00e5ff]">
+                      <span>${opcao}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      document.getElementById('btn-anterior').disabled = secaoAtualIdx === 0;
+      document.getElementById('indicador-pagina').innerText = `Secção ${secaoAtualIdx + 1} de ${Secoes.length}`;
+
+      const btnSeguinte = document.getElementById('btn-seguinte');
+      const btnFinalizar = document.getElementById('btn-finalizar-rodape');
+
+      if (secaoAtualIdx === Secoes.length - 1) {
+        btnSeguinte.classList.add('hidden');
+        btnFinalizar.classList.remove('hidden');
+      } else {
+        btnSeguinte.classList.remove('hidden');
+        btnFinalizar.classList.add('hidden');
+      }
+
+      renderizarNavegacao();
+      lucide.createIcons();
+    }
+
+    function irParaSecao(idx) {
+      if (avaliacaoEncerrada) return;
+      secaoAtualIdx = idx;
+      renderizarSecaoAtiva();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function mudarSecao(direcao) {
+      const novoIdx = secaoAtualIdx + direcao;
+      if (novoIdx >= 0 && novoIdx < Secoes.length) {
+        irParaSecao(novoIdx);
+      }
+    }
+
+    function guardarNomeAluno(nome) {
+      estadoAluno.nome_aluno = nome;
+      localStorage.setItem('nome_media_est', nome);
+    }
+
+    function guardarResposta(questaoId, indiceOpcao) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.respostas_selecionadas[questaoId] = indiceOpcao;
+      localStorage.setItem('resp_media_est', JSON.stringify(estadoAluno.respostas_selecionadas));
+      renderizarNavegacao();
+    }
+
+    // =================================================================
+    // EXPORTAÇÃO DO RELATÓRIO .JSON (Sem mostrar resultados ao aluno)
+    // =================================================================
+    function descarregarResumoJSON(automatico = false) {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      const nomeFinal = nomeInput || "Sem_Nome";
+
+      let totalPerguntas = 0;
+      let certas = 0;
+      let erradas = 0;
+      let naoRespondidas = 0;
+      const detalheRespostas = [];
+
+      Secoes.forEach((sec) => {
+        sec.questoes.forEach((q) => {
+          totalPerguntas++;
+          const escolhidaIdx = estadoAluno.respostas_selecionadas[q.id];
+          if (escolhidaIdx === undefined || escolhidaIdx === null) {
+            naoRespondidas++;
+            detalheRespostas.push({
+              secao: sec.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: "Sem resposta",
+              estado: "Não respondida"
+            });
+          } else {
+            const acertou = gerarHash(`${q.id}_${escolhidaIdx}`) === q.chaveValidacao;
+            if (acertou) certas++;
+            else erradas++;
+
+            detalheRespostas.push({
+              secao: sec.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: q.opcoes[escolhidaIdx],
+              estado: acertou ? "Correta" : "Incorreta"
+            });
+          }
+        });
+      });
+
+      const relatorioFinal = {
+        nome_aluno: nomeFinal,
+        data_submissao: new Date().toISOString(),
+        motivo_encerramento: estadoAluno.motivo_encerramento,
+        resumo_avaliacao: {
+          total_perguntas: totalPerguntas,
+          acertou: certas,
+          errou: erradas,
+          nao_respondidas: naoRespondidas
+        },
+        monitorizacao_tela: {
+          total_saidas_tela: estadoAluno.monitorizacao.total_saidas_tela,
+          registo_saidas: estadoAluno.monitorizacao.registo_saidas
+        },
+        detalhe_respostas: detalheRespostas
+      };
+
+      const jsonStr = JSON.stringify(relatorioFinal, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const nomeFicheiro = `respostas_media_${nomeFinal.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização
+    window.onload = function() {
+      const nomeGuardado = localStorage.getItem('nome_media_est');
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        estadoAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem('mon_media_est');
+      if (monGuardada) {
+        estadoAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+      }
+
+      const respGuardadas = localStorage.getItem('resp_media_est');
+      if (respGuardadas) {
+        estadoAluno.respostas_selecionadas = JSON.parse(respGuardadas);
+      }
+
+      renderizarSecaoAtiva();
+      iniciarTemporizador();
+    };
+  </script>
+</body>
+</html>

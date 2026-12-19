@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moda, Média e Mediana - Avaliação Interativa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <!-- ECRÃ DE ENCERRAMENTO (QUANDO O TEMPO TERMINA OU APÓS SUBMISSÃO) -->
+  <div id="ecra-terminado" class="hidden fixed inset-0 z-50 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-dark max-w-md w-full p-8 rounded-2xl border-t-4 border-t-[#ff6b57] text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/40 text-[#00e5ff] flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 id="titulo-encerramento" class="text-xl font-extrabold text-white">Avaliação Terminada</h2>
+      <p id="mensagem-encerramento" class="text-xs text-slate-300 leading-relaxed">
+        Esta avaliação já foi submetida e encontra-se bloqueada. Envia o teu ficheiro <strong>.json</strong> ao professor.
+      </p>
+      <div class="pt-2">
+        <button onclick="descarregarResumoJSON(true)" class="w-full bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Descarregar novamente (.json)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="conteudo-principal" class="max-w-4xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída ou fecho desta página. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+
+    <!-- INDICAÇÃO INICIAL OBRIGATÓRIA -->
+    <div class="bg-[#00e5ff]/10 border border-[#00e5ff]/40 p-4 rounded-2xl text-xs flex items-start gap-3 shadow-lg">
+      <i data-lucide="info" class="w-5 h-5 text-[#00e5ff] shrink-0 mt-0.5"></i>
+      <div class="space-y-1 text-slate-200">
+        <p class="font-bold text-[#00e5ff] uppercase tracking-wider text-[11px]">Instruções Importantes:</p>
+        <p>
+          1. Escreve o teu <strong>nome</strong> no campo abaixo antes de começares.<br>
+          2. Tens <strong>8 minutos</strong> para responder às 8 perguntas divididas por 2 tópicos. Ao clicares em <strong>"Submeter / Guardar (.json)"</strong>, a prova fica <strong>bloqueada definitivamente</strong> e descarrega o ficheiro para enviares ao professor.<br>
+          3. Mudar de separador, minimizar ou fechar a janela fica registado como saída de tela.
+        </p>
+      </div>
+    </div>
+    
+    <!-- CABEÇALHO COM TEMPORIZADOR, NOME E EXPORTAÇÃO -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — Estatística</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da tela: 0
+          </span>
+          <span id="badge-tempo" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-[#00e5ff] border border-[#00e5ff]/40 flex items-center gap-1">
+            ⏱ 08:00
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="activity" class="text-[#ff6b57]"></i> Relação entre Moda, Média e Mediana
+        </h1>
+        <p class="text-xs text-slate-400">Valores Extremos (Outliers) e Leitura Gráfica das Distribuições</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Escreve o teu nome..." class="w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button id="btn-submeter" onclick="submeterManualmente()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Submeter / Guardar (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- RESUMO RÁPIDO INICIAL -->
+    <div class="card-dark p-5 rounded-2xl">
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-[#26334d] space-y-1.5">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-[#00e5ff]"></i> Ideia-Chave: Pico, Íman e Resistência
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          A <strong>moda</strong> é o pico (valor mais frequente), a <strong>média</strong> funciona como um íman puxado para o lado da cauda (valores extremos / <em>outliers</em>) e a <strong>mediana</strong> é mais resistente, ficando entre as duas.
+        </p>
+      </div>
+    </div>
+
+    <!-- CONTAINER DOS TÓPICOS E QUESTÕES -->
+    <div id="container-topicos" class="space-y-6">
+      <!-- Gerado dinamicamente pelo JavaScript -->
+    </div>
+
+    <!-- BOTÃO DE SUBMISSÃO NO FINAL DA PÁGINA -->
+    <div class="flex justify-end pt-2">
+      <button onclick="submeterManualmente()" class="w-full sm:w-auto bg-[#ff6b57] hover:bg-[#ff6b57]/90 text-slate-950 px-6 py-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-lg">
+        <i data-lucide="check-circle" class="w-4 h-4"></i> Terminar e Guardar Respostas (.json)
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const TEMPO_LIMITE_SEGUNDOS = 8 * 60; // 8 minutos = 480 segundos
+    const STORAGE_PREFIX = 'moda_media_mediana_quiz_v2';
+    let avaliacaoEncerrada = false;
+    let intervaloTimer = null;
+
+    // Estrutura interna de dados do aluno
+    const estadoAluno = {
+      nome_aluno: "",
+      titulo_formulario: "Moda, Média e Mediana - Outliers e Formas de Distribuição",
+      data_submissao: "",
+      motivo_encerramento: "Submissão manual pelo aluno",
+      monitorizacao: {
+        total_saidas_tela: 0,
+        registo_saidas: []
+      },
+      respostas_selecionadas: {}
+    };
+
+    // =================================================================
+    // TEMPORIZADOR DE 8 MINUTOS E ENCERRAMENTO DEFINITIVO
+    // =================================================================
+    function iniciarTemporizador() {
+      let horaInicio = localStorage.getItem(`${STORAGE_PREFIX}_inicio_timer`);
+      if (!horaInicio) {
+        horaInicio = Date.now().toString();
+        localStorage.setItem(`${STORAGE_PREFIX}_inicio_timer`, horaInicio);
+      }
+
+      const inicioMs = parseInt(horaInicio, 10);
+
+      function atualizarRelogio() {
+        if (avaliacaoEncerrada) return;
+
+        const decorridosSeg = Math.floor((Date.now() - inicioMs) / 1000);
+        const restantesSeg = Math.max(0, TEMPO_LIMITE_SEGUNDOS - decorridosSeg);
+
+        const min = String(Math.floor(restantesSeg / 60)).padStart(2, '0');
+        const seg = String(restantesSeg % 60).padStart(2, '0');
+
+        const badgeTempo = document.getElementById('badge-tempo');
+        if (badgeTempo) {
+          badgeTempo.innerText = `⏱ ${min}:${seg}`;
+          if (restantesSeg <= 60) {
+            badgeTempo.className = "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-600 animate-pulse flex items-center gap-1";
+          }
+        }
+
+        if (restantesSeg === 0) {
+          clearInterval(intervaloTimer);
+          encerrarPorTempoEsgotado();
+        }
+      }
+
+      atualizarRelogio();
+      intervaloTimer = setInterval(atualizarRelogio, 1000);
+    }
+
+    function encerrarPorTempoEsgotado() {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.motivo_encerramento = "Tempo limite de 8 minutos esgotado (descarregamento automático)";
+      estadoAluno.data_submissao = new Date().toISOString();
+      descarregarResumoJSON(true);
+      bloquearDefinitivamente(
+        "Tempo Esgotado (08:00)",
+        "Os 8 minutos terminaram. O teu ficheiro <strong>.json</strong> foi descarregado automaticamente. Envia esse ficheiro ao professor."
+      );
+    }
+
+    function submeterManualmente() {
+      if (avaliacaoEncerrada) return;
+
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      if (!nomeInput) {
+        alert("Por favor, escreve o teu nome no cabeçalho antes de submeter.");
+        document.getElementById('nome-aluno-header').focus();
+        return;
+      }
+
+      const confirmar = confirm("Tens a certeza que queres terminar e submeter? Depois de submeteres não poderás voltar a alterar as respostas.");
+      if (!confirmar) return;
+
+      estadoAluno.motivo_encerramento = "Submissão manual pelo aluno";
+      estadoAluno.data_submissao = new Date().toISOString();
+      descarregarResumoJSON(false);
+      bloquearDefinitivamente(
+        "Avaliação Submetida e Bloqueada",
+        "O teu ficheiro <strong>.json</strong> foi descarregado. Não te esqueças de <strong>enviar esse ficheiro ao professor</strong>. Já não é possível alterar respostas."
+      );
+    }
+
+    function bloquearDefinitivamente(titulo, mensagem) {
+      avaliacaoEncerrada = true;
+      clearInterval(intervaloTimer);
+
+      localStorage.setItem(`${STORAGE_PREFIX}_encerrada`, 'true');
+      localStorage.setItem(`${STORAGE_PREFIX}_motivo`, estadoAluno.motivo_encerramento);
+      if (!localStorage.getItem(`${STORAGE_PREFIX}_data_sub`)) {
+        localStorage.setItem(`${STORAGE_PREFIX}_data_sub`, estadoAluno.data_submissao || new Date().toISOString());
+      }
+
+      document.querySelectorAll('#conteudo-principal input, #conteudo-principal button').forEach(el => {
+        el.disabled = true;
+      });
+
+      document.getElementById('titulo-encerramento').innerText = titulo;
+      document.getElementById('mensagem-encerramento').innerHTML = mensagem;
+      document.getElementById('ecra-terminado').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA, MINIMIZAR E FECHO DA JANELA
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaTela(motivo, forcarSemDebounce = false) {
+      if (avaliacaoEncerrada) return;
+      const agora = Date.now();
+      if (!forcarSemDebounce && (agora - ultimoRegistoSaida < 800)) return;
+      ultimoRegistoSaida = agora;
+
+      estadoAluno.monitorizacao.total_saidas_tela += 1;
+      estadoAluno.monitorizacao.registo_saidas.push({
+        saida_numero: estadoAluno.monitorizacao.total_saidas_tela,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem(`${STORAGE_PREFIX}_mon`, JSON.stringify(estadoAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = estadoAluno.monitorizacao.total_saidas_tela;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da tela: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaTela("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaTela("Perda de foco da janela (abertura de outra janela/app)");
+    });
+
+    window.addEventListener("beforeunload", (e) => {
+      if (!avaliacaoEncerrada) {
+        registarSaidaTela("Fecho ou recarregamento da página/navegador", true);
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // =================================================================
+    // IMAGENS SVG CORRIGIDAS DAS DISTRIBUIÇÕES E OUTLIERS
+    // =================================================================
+    const SVG_TRES_DISTRIBUICOES = `
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff] mb-2">Formas de Distribuição: Moda (pico), Mediana (meio) e Média (puxada pela cauda)</span>
+        <svg viewBox="0 0 540 165" class="w-full max-w-xl h-auto">
+          
+          <!-- Painel 1: Simétrica -->
+          <rect x="8" y="8" width="166" height="148" rx="8" fill="#0f172a" stroke="#1e293b"/>
+          <text x="91" y="24" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Distribuição Simétrica</text>
+          <!-- Barras simétricas -->
+          <rect x="24" y="102" width="12" height="10" fill="#475569"/>
+          <rect x="39" y="90" width="12" height="22" fill="#475569"/>
+          <rect x="54" y="72" width="12" height="40" fill="#475569"/>
+          <rect x="69" y="54" width="12" height="58" fill="#475569"/>
+          <rect x="84" y="38" width="14" height="74" fill="#475569"/>
+          <rect x="101" y="54" width="12" height="58" fill="#475569"/>
+          <rect x="116" y="72" width="12" height="40" fill="#475569"/>
+          <rect x="131" y="90" width="12" height="22" fill="#475569"/>
+          <rect x="146" y="102" width="12" height="10" fill="#475569"/>
+          <line x1="20" y1="112" x2="162" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Linha central coincidente -->
+          <line x1="91" y1="34" x2="91" y2="114" stroke="#ff6b57" stroke-width="2.5"/>
+          <text x="91" y="130" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Moda = Mediana = Média</text>
+          <text x="91" y="144" fill="#94a3b8" font-size="8" text-anchor="middle">Coincidem no centro</text>
+
+          <!-- Painel 2: Enviesada à esquerda (Cauda à esquerda, pico à direita) -->
+          <rect x="187" y="8" width="166" height="148" rx="8" fill="#0f172a" stroke="#1e293b"/>
+          <text x="270" y="24" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Enviesada à Esquerda</text>
+          <!-- Barras: cauda baixa à esquerda, pico alto à direita -->
+          <rect x="203" y="104" width="12" height="8" fill="#475569"/>
+          <rect x="218" y="104" width="12" height="8" fill="#475569"/>
+          <rect x="233" y="102" width="12" height="10" fill="#475569"/>
+          <rect x="248" y="96" width="12" height="16" fill="#475569"/>
+          <rect x="263" y="86" width="12" height="26" fill="#475569"/>
+          <rect x="278" y="72" width="12" height="40" fill="#475569"/>
+          <rect x="293" y="54" width="12" height="58" fill="#475569"/>
+          <rect x="308" y="38" width="14" height="74" fill="#475569"/>
+          <rect x="325" y="78" width="12" height="34" fill="#475569"/>
+          <line x1="199" y1="112" x2="341" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Ordem da esquerda para a direita: Média (azul) < Mediana (verde) < Moda (laranja no pico) -->
+          <line x1="278" y1="35" x2="278" y2="114" stroke="#38bdf8" stroke-width="2.2"/>
+          <line x1="297" y1="35" x2="297" y2="114" stroke="#34d399" stroke-width="2.2"/>
+          <line x1="315" y1="35" x2="315" y2="114" stroke="#ff6b57" stroke-width="2.2"/>
+          <text x="270" y="130" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Média &lt; Mediana &lt; Moda</text>
+          <text x="270" y="144" fill="#38bdf8" font-size="8" text-anchor="middle">← Cauda puxa a Média</text>
+
+          <!-- Painel 3: Enviesada à direita (Pico à esquerda, cauda à direita) -->
+          <rect x="366" y="8" width="166" height="148" rx="8" fill="#0f172a" stroke="#1e293b"/>
+          <text x="449" y="24" fill="#e2e8f0" font-size="10" font-weight="bold" text-anchor="middle">Enviesada à Direita</text>
+          <!-- Barras: pico alto à esquerda, cauda baixa à direita -->
+          <rect x="382" y="78" width="12" height="34" fill="#475569"/>
+          <rect x="397" y="38" width="14" height="74" fill="#475569"/>
+          <rect x="414" y="54" width="12" height="58" fill="#475569"/>
+          <rect x="429" y="72" width="12" height="40" fill="#475569"/>
+          <rect x="444" y="86" width="12" height="26" fill="#475569"/>
+          <rect x="459" y="96" width="12" height="16" fill="#475569"/>
+          <rect x="474" y="102" width="12" height="10" fill="#475569"/>
+          <rect x="489" y="104" width="12" height="8" fill="#475569"/>
+          <rect x="504" y="104" width="12" height="8" fill="#475569"/>
+          <line x1="378" y1="112" x2="520" y2="112" stroke="#94a3b8" stroke-width="1.5"/>
+          <!-- Ordem da esquerda para a direita: Moda (laranja no pico) < Mediana (verde) < Média (azul) -->
+          <line x1="404" y1="35" x2="404" y2="114" stroke="#ff6b57" stroke-width="2.2"/>
+          <line x1="422" y1="35" x2="422" y2="114" stroke="#34d399" stroke-width="2.2"/>
+          <line x1="441" y1="35" x2="441" y2="114" stroke="#38bdf8" stroke-width="2.2"/>
+          <text x="449" y="130" fill="#e2e8f0" font-size="9" font-weight="bold" text-anchor="middle">Moda &lt; Mediana &lt; Média</text>
+          <text x="449" y="144" fill="#38bdf8" font-size="8" text-anchor="middle">Cauda puxa a Média →</text>
+        </svg>
+        <div class="flex gap-4 mt-2 text-[10px] font-bold">
+          <span class="text-[#ff6b57]">● Moda (Pico)</span>
+          <span class="text-[#34d399]">● Mediana (Meio)</span>
+          <span class="text-[#38bdf8]">● Média (Íman / Cauda)</span>
+        </div>
+      </div>
+    `;
+
+    const SVG_OUTLIER_COMPARACAO = `
+      <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 flex flex-col items-center">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-[#00e5ff] mb-2">Efeito de um Valor Extremo (Outlier) — Imóveis Vendidos</span>
+        <svg viewBox="0 0 460 115" class="w-full max-w-lg h-auto">
+          <rect x="10" y="10" width="440" height="42" rx="6" fill="#1e293b" stroke="#334155"/>
+          <text x="22" y="28" fill="#f87171" font-size="10" font-weight="bold">Com outlier (165):</text>
+          <text x="22" y="43" fill="#cbd5e1" font-size="9.5" font-family="monospace">Média ≈ 76,7 (puxada para cima pelo 165)   |   Mediana = 65</text>
+
+          <rect x="10" y="60" width="440" height="42" rx="6" fill="#1e293b" stroke="#334155"/>
+          <text x="22" y="78" fill="#34d399" font-size="10" font-weight="bold">Sem outlier (65 em vez de 165):</text>
+          <text x="22" y="93" fill="#cbd5e1" font-size="9.5" font-family="monospace">Média ≈ 65,6 (desce 11 pontos!)             |   Mediana = 65 (mantém-se)</text>
+        </svg>
+      </div>
+    `;
+
+    // =================================================================
+    // QUESTÕES ORGANIZADAS POR TÓPICOS (Avaliação silenciosa)
+    // =================================================================
+    function gerarHash(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const Topicos = [
+      {
+        id: "topico1",
+        titulo: "Tópico 1 — Média vs. Mediana perante Valores Extremos (Outliers)",
+        descricao: "Porque é que a média é puxada pelos valores extremos e a mediana é mais resistente.",
+        icone: "shield-alert",
+        questoes: [
+          {
+            id: "q1",
+            numero: 1,
+            enunciado: "Num jogo de equipa, 5 jogadores fizeram os seguintes pontos: 10, 12, 11, 13 e 84 (um dia excecional). Qual das medidas é mais afetada pelo valor 84?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "A média, porque soma todos os valores e divide por 5, sendo puxada para cima pelo 84.",
+              "A mediana, porque depende apenas do valor máximo.",
+              "Nenhuma das duas muda.",
+              "A mediana muda sempre mais do que a média."
+            ],
+            chaveValidacao: gerarHash("q1_0")
+          },
+          {
+            id: "q2",
+            numero: 2,
+            enunciado: "Quando um conjunto de dados tem um valor muito discrepante (outlier) numa das pontas, qual das medidas costuma resumir melhor o valor típico da maioria dos dados?",
+            detalhe: "",
+            svg: SVG_OUTLIER_COMPARACAO,
+            opcoes: [
+              "A média, porque usa sempre todos os números.",
+              "A mediana, porque é mais resistente aos valores extremos.",
+              "A média, porque não depende da ordem dos dados.",
+              "Nenhuma serve para resumir."
+            ],
+            chaveValidacao: gerarHash("q2_1")
+          },
+          {
+            id: "q3",
+            numero: 3,
+            enunciado: "Se corrigirmos uma gralha num registo que estava escrita como 165 e era na realidade 65 (num grupo de 9 valores), o que acontece à média e à mediana?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "A média mantém-se igual e a mediana desce muito.",
+              "A média desce de forma significativa e a mediana mantém-se estável/resistente.",
+              "Ambas sobem.",
+              "Nenhuma das duas se altera."
+            ],
+            chaveValidacao: gerarHash("q3_1")
+          },
+          {
+            id: "q4",
+            numero: 4,
+            enunciado: "O que significa dizer que a mediana é 'mais resistente' do que a média?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "Que não se altera facilmente com valores muito altos ou muito baixos nas pontas.",
+              "Que é sempre maior do que a média.",
+              "Que só se pode calcular quando há números repetidos.",
+              "Que não precisa de ordenar os dados."
+            ],
+            chaveValidacao: gerarHash("q4_0")
+          }
+        ]
+      },
+      {
+        id: "topico2",
+        titulo: "Tópico 2 — Leitura Gráfica: Moda, Média e Mediana",
+        descricao: "A regra de ouro: a cauda funciona como um íman que puxa sempre a média para o seu lado.",
+        icone: "trending-up",
+        questoes: [
+          {
+            id: "q5",
+            numero: 5,
+            enunciado: "Observa o esquema das três formas de distribuição. Numa distribuição simétrica, o que acontece à moda, à mediana e à média?",
+            detalhe: "",
+            svg: SVG_TRES_DISTRIBUICOES,
+            opcoes: [
+              "Coincidem aproximadamente no mesmo ponto central (Moda = Mediana = Média).",
+              "A média está sempre no extremo esquerdo e a moda no extremo direito.",
+              "Não existe mediana.",
+              "A moda é sempre zero."
+            ],
+            chaveValidacao: gerarHash("q5_0")
+          },
+          {
+            id: "q6",
+            numero: 6,
+            enunciado: "Num gráfico enviesado à direita (pico à esquerda e cauda esticada para a direita), a cauda puxa a média para a direita. Qual é a ordem correta da esquerda para a direita?",
+            detalhe: "",
+            svg: SVG_TRES_DISTRIBUICOES,
+            opcoes: [
+              "Moda < Mediana < Média (a média fica puxada para o lado da cauda à direita).",
+              "Média < Mediana < Moda.",
+              "Mediana < Moda < Média.",
+              "São todas iguais."
+            ],
+            chaveValidacao: gerarHash("q6_0")
+          },
+          {
+            id: "q7",
+            numero: 7,
+            enunciado: "Num gráfico enviesado à esquerda (cauda esticada para a esquerda e pico à direita), a cauda puxa a média para a esquerda. Qual é a ordem correta da esquerda para a direita?",
+            detalhe: "",
+            svg: SVG_TRES_DISTRIBUICOES,
+            opcoes: [
+              "Média < Mediana < Moda (a média fica puxada para o lado da cauda à esquerda).",
+              "Moda < Mediana < Média.",
+              "Moda < Média < Mediana.",
+              "A moda desaparece."
+            ],
+            chaveValidacao: gerarHash("q7_0")
+          },
+          {
+            id: "q8",
+            numero: 8,
+            enunciado: "Na leitura visual de um histograma ou gráfico de barras, o que corresponde à 'moda'?",
+            detalhe: "",
+            svg: "",
+            opcoes: [
+              "Ao pico / barra mais alta do gráfico (onde há maior frequência de dados).",
+              "Ao valor mais pequeno do eixo horizontal.",
+              "Ao valor mais grande do eixo horizontal.",
+              "Ao ponto que divide a área do gráfico exatamente ao meio (50%/50%)."
+            ],
+            chaveValidacao: gerarHash("q8_0")
+          }
+        ]
+      }
+    ];
+
+    function renderizarTopicosEQuestoes() {
+      const container = document.getElementById('container-topicos');
+      container.innerHTML = Topicos.map((topico) => `
+        <section class="card-dark p-6 rounded-2xl space-y-4">
+          <div class="border-b border-[#26334d] pb-3 space-y-1">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="${topico.icone}" class="w-4 h-4 text-[#ff6b57]"></i> ${topico.titulo}
+            </h2>
+            <p class="text-xs text-slate-400">${topico.descricao}</p>
+          </div>
+
+          <div class="space-y-4">
+            ${topico.questoes.map((q) => `
+              <div class="bg-slate-900/90 p-5 rounded-xl border border-[#26334d] space-y-3">
+                <div class="space-y-2">
+                  <p class="font-bold text-white text-sm">
+                    <span class="text-[#ff6b57] mr-1">${q.numero}.</span> ${q.enunciado} <span class="text-rose-500">*</span>
+                  </p>
+                  ${q.detalhe ? `<pre class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs text-slate-300 font-sans whitespace-pre-line leading-relaxed">${q.detalhe}</pre>` : ''}
+                  ${q.svg ? q.svg : ''}
+                </div>
+                
+                <div class="space-y-2 pt-1">
+                  ${q.opcoes.map((opcao, idx) => `
+                    <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-[#00e5ff]/50 cursor-pointer transition text-xs text-slate-200">
+                      <input type="radio" id="${q.id}_opt_${idx}" name="${q.id}" value="${idx}" onchange="guardarResposta('${q.id}', ${idx})" class="mt-0.5 accent-[#00e5ff]">
+                      <span>${opcao}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function guardarNomeAluno(nome) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.nome_aluno = nome;
+      localStorage.setItem(`${STORAGE_PREFIX}_nome`, nome);
+    }
+
+    function guardarResposta(questaoId, indiceOpcao) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.respostas_selecionadas[questaoId] = indiceOpcao;
+      localStorage.setItem(`${STORAGE_PREFIX}_resp`, JSON.stringify(estadoAluno.respostas_selecionadas));
+    }
+
+    // =================================================================
+    // EXPORTAÇÃO DO RELATÓRIO .JSON (Sem mostrar resultados ao aluno)
+    // =================================================================
+    function descarregarResumoJSON(automatico = false) {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      const nomeFinal = nomeInput || estadoAluno.nome_aluno || "Sem_Nome";
+
+      let totalPerguntas = 0;
+      let certas = 0;
+      let erradas = 0;
+      let naoRespondidas = 0;
+      const detalheRespostas = [];
+
+      Topicos.forEach((topico) => {
+        topico.questoes.forEach((q) => {
+          totalPerguntas++;
+          const escolhidaIdx = estadoAluno.respostas_selecionadas[q.id];
+          if (escolhidaIdx === undefined || escolhidaIdx === null) {
+            naoRespondidas++;
+            detalheRespostas.push({
+              topico: topico.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: "Sem resposta",
+              estado: "Não respondida"
+            });
+          } else {
+            const acertou = gerarHash(`${q.id}_${escolhidaIdx}`) === q.chaveValidacao;
+            if (acertou) certas++;
+            else erradas++;
+
+            detalheRespostas.push({
+              topico: topico.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: q.opcoes[escolhidaIdx],
+              estado: acertou ? "Correta" : "Incorreta"
+            });
+          }
+        });
+      });
+
+      const relatorioFinal = {
+        nome_aluno: nomeFinal,
+        titulo_ficha: estadoAluno.titulo_formulario,
+        data_submissao: estadoAluno.data_submissao || new Date().toISOString(),
+        motivo_encerramento: estadoAluno.motivo_encerramento,
+        resumo_avaliacao: {
+          total_perguntas: totalPerguntas,
+          acertou: certas,
+          errou: erradas,
+          nao_respondidas: naoRespondidas
+        },
+        monitorizacao_tela: {
+          total_saidas_tela: estadoAluno.monitorizacao.total_saidas_tela,
+          registo_saidas: estadoAluno.monitorizacao.registo_saidas
+        },
+        detalhe_respostas: detalheRespostas
+      };
+
+      const jsonStr = JSON.stringify(relatorioFinal, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const nomeFicheiro = `respostas_moda_media_mediana_${nomeFinal.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização
+    window.onload = function() {
+      renderizarTopicosEQuestoes();
+
+      const nomeGuardado = localStorage.getItem(`${STORAGE_PREFIX}_nome`);
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        estadoAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem(`${STORAGE_PREFIX}_mon`);
+      if (monGuardada) {
+        estadoAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+        if (estadoAluno.monitorizacao.total_saidas_tela > 0) {
+          document.getElementById('alerta-foco').classList.remove('hidden');
+        }
+      }
+
+      const respGuardadas = localStorage.getItem(`${STORAGE_PREFIX}_resp`);
+      if (respGuardadas) {
+        estadoAluno.respostas_selecionadas = JSON.parse(respGuardadas);
+        Object.entries(estadoAluno.respostas_selecionadas).forEach(([qId, idx]) => {
+          const radio = document.getElementById(`${qId}_opt_${idx}`);
+          if (radio) radio.checked = true;
+        });
+      }
+
+      const jaEncerrada = localStorage.getItem(`${STORAGE_PREFIX}_encerrada`);
+      if (jaEncerrada === 'true') {
+        estadoAluno.motivo_encerramento = localStorage.getItem(`${STORAGE_PREFIX}_motivo`) || "Avaliação já submetida anteriormente";
+        estadoAluno.data_submissao = localStorage.getItem(`${STORAGE_PREFIX}_data_sub`) || new Date().toISOString();
+        bloquearDefinitivamente(
+          "Avaliação Já Submetida",
+          "Já submeteste esta ficha anteriormente. As respostas estão bloqueadas para edição. Podes voltar a descarregar o teu ficheiro <strong>.json</strong> abaixo."
+        );
+        return;
+      }
+
+      lucide.createIcons();
+      iniciarTemporizador();
+    };
+  </script>
+</body>
+</html>

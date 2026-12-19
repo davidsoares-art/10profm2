@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratório Estatístico - 2.3 Amostragem</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída desta página/separador. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+    
+    <!-- CABEÇALHO DA APLICAÇÃO COM CAMPO PARA O NOME -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — 10.º Ano Profissional</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da página: 0
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="users" class="text-[#ff6b57]"></i> 2.3 Amostragem
+        </h1>
+        <p class="text-xs text-slate-400">Amostragem: Representativa vs. Enviesada</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO / GRUPO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno / Grupo:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Ex: João Silva / Grupo 1" class="w-full sm:w-56 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button onclick="descarregarResumoJSON()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Guardar Respostas (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO 2.3 AMOSTRAGEM -->
+    <main class="card-dark p-6 rounded-2xl space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="bg-[#ff6b57] text-white rounded-lg px-2.5 py-0.5 text-xs">2.3</span>
+          Amostragem: Representativa vs. Enviesada
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">Analisa o objetivo e a amostra recolhida. Indica se a amostra é justa ou enviesada e justifica a tua resposta.</p>
+      </div>
+
+      <div id="container-exercicios-2-3" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Gerado dinamicamente no JS -->
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    // Estrutura de respostas dos alunos com metadados e monitorização
+    const respostasAluno = {
+      nome_aluno: "",
+      exercicio: "2.3 Amostragem",
+      data_submissao: new Date().toISOString(),
+      monitorizacao: {
+        total_saidas_foco: 0,
+        registo_saidas: []
+      },
+      respostas: {}
+    };
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA DA PÁGINA / PERDA DE FOCO
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaPagina(motivo) {
+      const agora = Date.now();
+      if (agora - ultimoRegistoSaida < 800) return;
+      ultimoRegistoSaida = agora;
+
+      respostasAluno.monitorizacao.total_saidas_foco += 1;
+      respostasAluno.monitorizacao.registo_saidas.push({
+        numero: respostasAluno.monitorizacao.total_saidas_foco,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem('monitorizacao_ex2_3', JSON.stringify(respostasAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = respostasAluno.monitorizacao.total_saidas_foco;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da página: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaPagina("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaPagina("Perda de foco da janela");
+    });
+
+    function guardarNomeAluno(nome) {
+      respostasAluno.nome_aluno = nome;
+      localStorage.setItem('nome_aluno_ex2_3', nome);
+    }
+
+    // DADOS E GERADOR 2.3 (Sem soluções nem justificações expostas no código)
+    const Cenarios2_3 = [
+      {
+        id: 1,
+        obj: "Conhecer a opinião dos portugueses sobre o melhor jogador da Liga Portugal.",
+        amostra: "Inquérito à porta do estádio aos adeptos de um dos clubes da Liga."
+      },
+      {
+        id: 2,
+        obj: "Conhecer a opinião dos portugueses sobre o selecionador nacional de futebol.",
+        amostra: "Pessoas que ligaram para um número de telefone pago num programa de TV em direto."
+      },
+      {
+        id: 3,
+        obj: "Saber a opinião dos 2500 alunos da escola sobre mesas de ping-pong no pátio.",
+        amostra: "Sorteio aleatório pelo número de estudante e inquérito a 5 alunos escolhidos ao acaso de cada turma."
+      },
+      {
+        id: 4,
+        obj: "Saber o rendimento médio mensal das famílias de uma cidade.",
+        amostra: "Primeiras 100 pessoas que saem de uma loja de vestuário de luxo numa terça-feira às 11:00."
+      }
+    ];
+
+    function carregar2_3() {
+      const container = document.getElementById('container-exercicios-2-3');
+      container.innerHTML = Cenarios2_3.map((c) => `
+        <div class="bg-slate-900 p-4 rounded-xl border border-[#26334d] space-y-3 text-xs flex flex-col justify-between">
+          <div class="space-y-2">
+            <span class="text-[#ff6b57] font-bold block uppercase tracking-wider text-[10px]">Cenário ${c.id}</span>
+            <p class="text-white"><strong>Objetivo:</strong> ${c.obj}</p>
+            <p class="text-slate-400"><strong>Amostra:</strong> ${c.amostra}</p>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800 space-y-2">
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Classificação da Amostra:</label>
+              <select id="q2_3_${c.id}_tipo" onchange="guardarResposta('q2_3_${c.id}_tipo', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-[#00e5ff]">
+                <option value="">-- Seleciona --</option>
+                <option value="Representativa">Representativa</option>
+                <option value="Enviesada">Enviesada</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-300 font-semibold mb-1">Justificação:</label>
+              <textarea id="q2_3_${c.id}_just" rows="2" placeholder="Explica o porquê da tua escolha..." onchange="guardarResposta('q2_3_${c.id}_just', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-white focus:outline-none focus:border-[#00e5ff]"></textarea>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function guardarResposta(chave, valor) {
+      respostasAluno.respostas[chave] = valor;
+      localStorage.setItem('respostas_ex2_3', JSON.stringify(respostasAluno.respostas));
+    }
+
+    function descarregarResumoJSON() {
+      const nomeDigitado = document.getElementById('nome-aluno-header').value;
+      respostasAluno.nome_aluno = nomeDigitado || "Sem_Nome";
+      respostasAluno.data_submissao = new Date().toISOString();
+
+      const jsonStr = JSON.stringify(respostasAluno, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      
+      const nomeFicheiro = `respostas_2_3_${respostasAluno.nome_aluno.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização ao carregar a página
+    window.onload = function() {
+      carregar2_3();
+
+      const nomeGuardado = localStorage.getItem('nome_aluno_ex2_3');
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        respostasAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem('monitorizacao_ex2_3');
+      if (monGuardada) {
+        respostasAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+      }
+
+      const respGuardadas = localStorage.getItem('respostas_ex2_3');
+      if (respGuardadas) {
+        respostasAluno.respostas = JSON.parse(respGuardadas);
+        Object.entries(respostasAluno.respostas).forEach(([chave, valor]) => {
+          const campo = document.getElementById(chave);
+          if (campo) campo.value = valor;
+        });
+      }
+
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramas de Dispersão: Correlação Linear vs. Relações Curvas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0b1120; color: #e2e8f0; font-family: system-ui, -apple-system, sans-serif; }
+        .card { background-color: #162032; border: 1px solid #2a3950; }
+        canvas { cursor: crosshair; touch-action: none; }
+        input[type="range"] { accent-color: #06b6d4; }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+    <div class="max-w-6xl mx-auto space-y-4">
+
+        <!-- CABEÇALHO -->
+        <header class="card p-4 rounded-2xl border-l-4 border-l-cyan-400 flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-400">Módulo P2 • Tema 4: Dados Bivariados</span>
+                <h1 class="text-xl font-extrabold text-white">Diagramas de Dispersão: Reta (r) vs. Curvas em Média</h1>
+                <p class="text-xs text-slate-400">Um coeficiente próximo de 0 não significa ausência de relação — basta olhar para a forma média dos pontos.</p>
+            </div>
+            <div class="flex gap-2 text-xs font-bold">
+                <button onclick="gerarAleatorio()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600">Nuvem Aleatória</button>
+                <button onclick="limpar()" class="px-3 py-2 rounded-xl bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700">Limpar</button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            <!-- COLUNA ESQUERDA: GRÁFICO (7 COLS) -->
+            <div class="lg:col-span-7 card p-4 rounded-2xl space-y-3">
+                <div class="flex flex-wrap justify-between items-center gap-2 text-xs">
+                    <div class="flex gap-1 bg-slate-900 p-1 rounded-xl border border-slate-700">
+                        <button id="btn-ponto" onclick="setModo('ponto')" class="px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold">• Clicar</button>
+                        <button id="btn-pincel" onclick="setModo('pincel')" class="px-2.5 py-1 rounded-lg text-slate-300 font-bold">✎ Desenhar (Arrastar)</button>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <label class="flex items-center gap-1.5 text-amber-400 font-semibold cursor-pointer">
+                            <input type="checkbox" id="chk-reta" checked onchange="desenhar()"> Reta Linear (r)
+                        </label>
+                        <label class="flex items-center gap-1.5 text-cyan-400 font-semibold cursor-pointer">
+                            <input type="checkbox" id="chk-curva" checked onchange="desenhar()"> Curva Média
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-slate-950 rounded-xl border border-slate-700 p-2 flex justify-center">
+                    <canvas id="canvas" width="600" height="400" class="w-full max-w-[600px] h-auto rounded-lg"></canvas>
+                </div>
+
+                <div class="flex justify-between items-center text-xs text-slate-400 px-1">
+                    <span>Eixo X: <strong id="lbl-x" class="text-slate-200">Variável Independente</strong> | Eixo Y: <strong id="lbl-y" class="text-slate-200">Variável Dependente</strong></span>
+                    <span>Pontos (n): <strong id="lbl-n" class="text-cyan-400">0</strong></span>
+                </div>
+            </div>
+
+            <!-- COLUNA DIREITA: GERADORES E ANÁLISE (5 COLS) -->
+            <div class="lg:col-span-5 space-y-4">
+                
+                <!-- PADRÕES COM DISPERSÃO REALISTA -->
+                <div class="card p-4 rounded-2xl space-y-3">
+                    <div class="flex justify-between items-center">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">1. Gerar Formas de Dados</h2>
+                        <span class="text-[10px] text-slate-400">Em média seguem a curva/reta</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs">
+                        <button onclick="padrao('reta_pos')" class="p-2.5 rounded-xl bg-emerald-950/60 hover:bg-emerald-900 border border-emerald-700 text-left">
+                            <span class="font-bold text-emerald-300 block">↗ Reta Positiva</span>
+                            <span class="text-[10px] text-emerald-400/80">r ≈ +1 (Sobem em reta)</span>
+                        </button>
+                        <button onclick="padrao('reta_neg')" class="p-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-900 border border-rose-700 text-left">
+                            <span class="font-bold text-rose-300 block">↘ Reta Negativa</span>
+                            <span class="text-[10px] text-rose-400/80">r ≈ -1 (Descem em reta)</span>
+                        </button>
+                        <button onclick="padrao('crescimento')" class="p-2.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-700 text-left">
+                            <span class="font-bold text-cyan-300 block">⤻ Crescimento Humano</span>
+                            <span class="text-[10px] text-cyan-400/80">Curva crescente (estabiliza)</span>
+                        </button>
+                        <button onclick="padrao('exp')" class="p-2.5 rounded-xl bg-cyan-950/60 hover:bg-cyan-900 border border-cyan-700 text-left">
+                            <span class="font-bold text-cyan-300 block">⤴ Curva Exponencial</span>
+                            <span class="text-[10px] text-cyan-400/80">Curva crescente (ρ &gt; r)</span>
+                        </button>
+                        <button onclick="padrao('parabola')" class="p-2.5 rounded-xl bg-amber-950/60 hover:bg-amber-900 border border-amber-700 text-left">
+                            <span class="font-bold text-amber-300 block">∪ Parábola (y = x²)</span>
+                            <span class="text-[10px] text-amber-400/80">r ≈ 0, mas há relação clara!</span>
+                        </button>
+                        <button onclick="padrao('senoide')" class="p-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-900 border border-purple-700 text-left">
+                            <span class="font-bold text-purple-300 block">〰 Função Sinusoidal</span>
+                            <span class="text-[10px] text-purple-400/80">Onda em média (r ≈ 0)</span>
+                        </button>
+                    </div>
+
+                    <!-- SLIDER DE DISPERSÃO -->
+                    <div class="pt-2 border-t border-slate-800">
+                        <div class="flex justify-between text-xs mb-1">
+                            <span class="text-slate-300">Dispersão (espalhar em torno da média):</span>
+                            <span id="lbl-ruido" class="font-mono font-bold text-cyan-400">15%</span>
+                        </div>
+                        <input type="range" id="slider-ruido" min="0" max="100" value="15" oninput="aplicarRuido()" class="w-full">
+                    </div>
+                </div>
+
+                <!-- RESULTADOS -->
+                <div class="card p-4 rounded-2xl space-y-3">
+                    <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">2. Leitura dos Coeficientes</h2>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-amber-500/40">
+                            <span class="text-[11px] font-bold text-amber-400 block">Linear (Pearson r)</span>
+                            <div id="val-r" class="text-2xl font-mono font-black text-white mt-1">0.00</div>
+                            <p class="text-[10px] text-slate-400 mt-1">Só mede proximidade a uma <strong>reta</strong>.</p>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-cyan-500/40">
+                            <span class="text-[11px] font-bold text-cyan-400 block">Spearman (ρ)</span>
+                            <div id="val-rho" class="text-2xl font-mono font-black text-white mt-1">0.00</div>
+                            <p class="text-[10px] text-slate-400 mt-1">Mede tendência <strong>monótona</strong> (sobe/desce sempre).</p>
+                        </div>
+                    </div>
+                    <div id="nota" class="p-3 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-200 leading-relaxed"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const pad = 42, w = canvas.width - pad * 2, h = canvas.height - pad * 2;
+
+        let basePts = [];
+        let offsets = [];
+        let pts = [];
+        let modo = 'ponto';
+        let arrastando = false;
+        let ultimo = 0;
+
+        function setModo(m) {
+            modo = m;
+            document.getElementById('btn-ponto').className = m === 'ponto'
+                ? "px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold"
+                : "px-2.5 py-1 rounded-lg text-slate-300 font-bold";
+            document.getElementById('btn-pincel').className = m === 'pincel'
+                ? "px-2.5 py-1 rounded-lg bg-cyan-600 text-white font-bold"
+                : "px-2.5 py-1 rounded-lg text-slate-300 font-bold";
+        }
+
+        function toData(cx, cy) {
+            const rect = canvas.getBoundingClientRect();
+            const px = (cx - rect.left) * (canvas.width / rect.width);
+            const py = (cy - rect.top) * (canvas.height / rect.height);
+            if (px < pad || px > pad + w || py < pad || py > pad + h) return null;
+            return { x: ((px - pad) / w) * 100, y: (1 - (py - pad) / h) * 100 };
+        }
+
+        function addPt(p) {
+            if (!p) return;
+            basePts.push({...p});
+            offsets.push({ dx: (Math.random() - 0.5) * 18, dy: (Math.random() - 0.5) * 36 });
+            pts.push({...p});
+            desenhar();
+        }
+
+        canvas.addEventListener('pointerdown', e => {
+            const p = toData(e.clientX, e.clientY);
+            if (!p) return;
+            if (modo === 'ponto') addPt(p);
+            else { arrastando = true; addPt(p); ultimo = Date.now(); }
+        });
+
+        canvas.addEventListener('pointermove', e => {
+            if (!arrastando || modo !== 'pincel' || Date.now() - ultimo < 40) return;
+            const p = toData(e.clientX, e.clientY);
+            if (p) { addPt(p); ultimo = Date.now(); }
+        });
+
+        window.addEventListener('pointerup', () => arrastando = false);
+
+        function padrao(tipo) {
+            basePts = []; offsets = [];
+            const n = 36;
+            let xLabel = "Variável X", yLabel = "Variável Y";
+
+            for (let i = 0; i < n; i++) {
+                const t = i / (n - 1);
+                const x = Math.max(5, Math.min(95, 6 + t * 88 + (Math.random() - 0.5) * 2.5));
+                const tn = (x - 6) / 88;
+                let y = 50;
+
+                if (tipo === 'reta_pos') {
+                    xLabel = "Horas de estudo"; yLabel = "Classificação";
+                    y = 10 + tn * 80;
+                } else if (tipo === 'reta_neg') {
+                    xLabel = "Idade da trotineta"; yLabel = "Preço (€)";
+                    y = 90 - tn * 80;
+                } else if (tipo === 'crescimento') {
+                    xLabel = "Idade (0 aos 22 anos)"; yLabel = "Altura (cm)";
+                    y = 12 + 78 * (1 - Math.exp(-3.6 * Math.pow(tn, 1.35)));
+                } else if (tipo === 'exp') {
+                    xLabel = "Tamanho dos dados"; yLabel = "Tempo de processamento";
+                    y = 8 + Math.pow(tn, 3.2) * 84;
+                } else if (tipo === 'parabola') {
+                    xLabel = "Velocidade (centrada)"; yLabel = "Desvio / Consumo (y = x²)";
+                    y = 12 + Math.pow((tn - 0.5) * 2, 2) * 78;
+                } else if (tipo === 'senoide') {
+                    xLabel = "Mês / Hora do dia"; yLabel = "Temperatura / Ciclo";
+                    y = 50 + 36 * Math.sin(tn * Math.PI * 3.5);
+                }
+
+                basePts.push({ x, y });
+                offsets.push({
+                    dx: (Math.random() - 0.5) * 14,
+                    dy: (Math.random() - 0.5) * 44
+                });
+            }
+
+            document.getElementById('lbl-x').innerText = xLabel;
+            document.getElementById('lbl-y').innerText = yLabel;
+            document.getElementById('slider-ruido').value = 15;
+            aplicarRuido();
+        }
+
+        function gerarAleatorio() {
+            document.getElementById('lbl-x').innerText = "Altura do aluno";
+            document.getElementById('lbl-y').innerText = "Nota a Matemática";
+            document.getElementById('slider-ruido').value = 0;
+            document.getElementById('lbl-ruido').innerText = "0%";
+            basePts = []; offsets = [];
+            for (let i = 0; i < 34; i++) {
+                const p = { x: 7 + Math.random() * 86, y: 7 + Math.random() * 86 };
+                basePts.push(p);
+                offsets.push({ dx: (Math.random() - 0.5) * 20, dy: (Math.random() - 0.5) * 35 });
+            }
+            pts = basePts.map(p => ({...p}));
+            desenhar();
+        }
+
+        function aplicarRuido() {
+            const k = parseInt(document.getElementById('slider-ruido').value) / 100;
+            document.getElementById('lbl-ruido').innerText = Math.round(k * 100) + "%";
+            pts = basePts.map((p, i) => ({
+                x: Math.max(4, Math.min(96, p.x + offsets[i].dx * k)),
+                y: Math.max(4, Math.min(96, p.y + offsets[i].dy * k))
+            }));
+            desenhar();
+        }
+
+        function limpar() {
+            basePts = []; offsets = []; pts = [];
+            document.getElementById('slider-ruido').value = 0;
+            document.getElementById('lbl-ruido').innerText = "0%";
+            desenhar();
+        }
+
+        // Cálculo seguro contra erros de vírgula flutuante (evita NaN em Math.sqrt)
+        function pearson(arr) {
+            const n = arr.length;
+            if (n < 2) return { r: 0, m: 0, b: 0 };
+            let meanX = 0, meanY = 0;
+            for (const p of arr) { meanX += p.x; meanY += p.y; }
+            meanX /= n;
+            meanY /= n;
+
+            let covXY = 0, varX = 0, varY = 0;
+            for (const p of arr) {
+                const dx = p.x - meanX;
+                const dy = p.y - meanY;
+                covXY += dx * dy;
+                varX += dx * dx;
+                varY += dy * dy;
+            }
+
+            if (varX <= 1e-12 || varY <= 1e-12) {
+                return { r: 0, m: 0, b: meanY };
+            }
+
+            let r = covXY / Math.sqrt(varX * varY);
+            if (Number.isNaN(r)) r = 0;
+            r = Math.max(-1, Math.min(1, r));
+
+            const m = covXY / varX;
+            const b = meanY - m * meanX;
+            return { r, m, b };
+        }
+
+        function ranks(vals) {
+            const sorted = vals.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+            const rk = new Array(vals.length);
+            let i = 0;
+            while (i < sorted.length) {
+                let j = i;
+                while (j < sorted.length - 1 && Math.abs(sorted[j + 1].v - sorted[i].v) < 1e-9) j++;
+                const avg = (i + j) / 2 + 1;
+                for (let k = i; k <= j; k++) rk[sorted[k].i] = avg;
+                i = j + 1;
+            }
+            return rk;
+        }
+
+        function spearman(arr) {
+            if (arr.length < 2) return 0;
+            const rx = ranks(arr.map(p => p.x));
+            const ry = ranks(arr.map(p => p.y));
+            let rho = pearson(rx.map((x, i) => ({ x, y: ry[i] }))).r;
+            if (Number.isNaN(rho)) rho = 0;
+            return Math.max(-1, Math.min(1, rho));
+        }
+
+        function desenharCurvaMedia(arr) {
+            if (arr.length < 5) return;
+            const sorted = [...arr].sort((a, b) => a.x - b.x);
+            const minX = sorted[0].x;
+            const maxX = sorted[sorted.length - 1].x;
+            if (maxX - minX < 8) return;
+
+            ctx.strokeStyle = '#06b6d4';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+
+            const steps = 50;
+            const bw = (maxX - minX) * 0.14;
+
+            for (let s = 0; s <= steps; s++) {
+                const tx = minX + (s / steps) * (maxX - minX);
+                let num = 0, den = 0;
+                for (const p of sorted) {
+                    const d = p.x - tx;
+                    const weight = Math.exp(-(d * d) / (2 * bw * bw));
+                    num += weight * p.y;
+                    den += weight;
+                }
+                const ty = den > 0 ? num / den : 50;
+                const cx = pad + (tx / 100) * w;
+                const cy = pad + h - (ty / 100) * h;
+                if (s === 0) ctx.moveTo(cx, cy);
+                else ctx.lineTo(cx, cy);
+            }
+            ctx.stroke();
+        }
+
+        function desenhar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1e293b';
+            for (let i = 0; i <= 5; i++) {
+                ctx.beginPath(); ctx.moveTo(pad + (w / 5) * i, pad); ctx.lineTo(pad + (w / 5) * i, pad + h); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(pad, pad + (h / 5) * i); ctx.lineTo(pad + w, pad + (h / 5) * i); ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, pad + h); ctx.lineTo(pad + w, pad + h); ctx.stroke();
+
+            const { r, m, b } = pearson(pts);
+            const rho = spearman(pts);
+
+            if (document.getElementById('chk-curva').checked && pts.length >= 5) {
+                desenharCurvaMedia(pts);
+            }
+
+            if (document.getElementById('chk-reta').checked && pts.length >= 2) {
+                ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(pad, pad + h - (b / 100) * h);
+                ctx.lineTo(pad + w, pad + h - ((m * 100 + b) / 100) * h);
+                ctx.stroke(); ctx.setLineDash([]);
+            }
+
+            for (const p of pts) {
+                ctx.beginPath();
+                ctx.arc(pad + (p.x / 100) * w, pad + h - (p.y / 100) * h, 5, 0, Math.PI * 2);
+                ctx.fillStyle = '#38bdf8'; ctx.fill();
+                ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.2; ctx.stroke();
+            }
+
+            document.getElementById('lbl-n').innerText = pts.length;
+            const rTxt = pts.length >= 2 ? r.toFixed(2) : "0.00";
+            const rhoTxt = pts.length >= 2 ? rho.toFixed(2) : "0.00";
+            document.getElementById('val-r').innerText = rTxt;
+            document.getElementById('val-rho').innerText = rhoTxt;
+
+            const nota = document.getElementById('nota');
+            if (pts.length < 3) {
+                nota.innerText = "Adiciona ou desenha pelo menos 3 pontos para analisar.";
+            } else if (Math.abs(r) < 0.25 && Math.abs(rho) < 0.25) {
+                nota.innerHTML = `<strong>r (${rTxt}) e ρ (${rhoTxt}) próximos de 0:</strong> Não significa necessariamente ausência de relação! Olha para a <strong>curva média (ciano)</strong>: se desenhar uma parábola ou onda, existe relação visual apesar de os coeficientes darem perto de zero.`;
+            } else if (Math.abs(rho) - Math.abs(r) > 0.05 && Math.abs(rho) > 0.7) {
+                nota.innerHTML = `<strong>Curva crescente em média (ρ = ${rhoTxt} &gt; r = ${rTxt}):</strong> A relação é bem visível na curva ciano, mas como não é uma reta, o coeficiente linear r fica abaixo.`;
+            } else {
+                nota.innerHTML = `<strong>r = ${rTxt}</strong> e <strong>ρ = ${rhoTxt}</strong>. Compara a reta tracejada amarela (ajuste linear) com a curva média ciano.`;
+            }
+        }
+
+        padrao('crescimento');
+    </script>
+</body>
+</html>

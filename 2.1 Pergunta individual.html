@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratório Estatístico - 2.1 Pergunta Individual</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída desta página/separador. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+    
+    <!-- CABEÇALHO DA APLICAÇÃO COM CAMPO PARA O NOME -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col md:flex-row justify-between items-start md:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — 10.º Ano Profissional</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da página: 0
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="message-square" class="text-[#ff6b57]"></i> 2.1 Pergunta Individual
+        </h1>
+        <p class="text-xs text-slate-400">Da Pergunta-Objetivo para a Pergunta Individual</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO / GRUPO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno / Grupo:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Ex: João Silva / Grupo 1" class="w-full sm:w-56 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button onclick="descarregarResumoJSON()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Guardar Respostas (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- CONTEÚDO 2.1 PERGUNTA INDIVIDUAL -->
+    <main class="card-dark p-6 rounded-2xl space-y-6">
+      <div>
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <span class="bg-[#ff6b57] text-white rounded-lg px-2.5 py-0.5 text-xs">2.1</span>
+          Da Pergunta-Objetivo para a Pergunta Individual
+        </h2>
+        <p class="text-xs text-slate-400 mt-1">Transforma a pergunta de estudo na questão direta a fazer ao inquirido no terreno.</p>
+      </div>
+
+      <!-- DICA CENTRAL -->
+      <div class="bg-[#ff6b57]/10 border border-[#ff6b57]/40 p-4 rounded-xl text-xs space-y-1">
+        <p class="font-bold text-[#ff6b57] flex items-center gap-1.5">
+          <i data-lucide="lightbulb" class="w-4 h-4"></i> DICA DE OURO:
+        </p>
+        <p class="text-slate-200">
+          Esquece a <strong>população</strong> e o <strong>parâmetro</strong> na altura do inquérito! Foca a pergunta no dado individual do inquirido.
+        </p>
+      </div>
+
+      <div id="container-exercicios-2-1" class="space-y-4">
+        <!-- Gerado dinamicamente no JS -->
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    // Estrutura de respostas dos alunos com metadados e monitorização
+    const respostasAluno = {
+      nome_aluno: "",
+      exercicio: "2.1 Pergunta Individual",
+      data_submissao: new Date().toISOString(),
+      monitorizacao: {
+        total_saidas_foco: 0,
+        registo_saidas: []
+      },
+      respostas: {}
+    };
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA DA PÁGINA / PERDA DE FOCO
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaPagina(motivo) {
+      const agora = Date.now();
+      if (agora - ultimoRegistoSaida < 800) return;
+      ultimoRegistoSaida = agora;
+
+      respostasAluno.monitorizacao.total_saidas_foco += 1;
+      respostasAluno.monitorizacao.registo_saidas.push({
+        numero: respostasAluno.monitorizacao.total_saidas_foco,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem('monitorizacao_ex2_1', JSON.stringify(respostasAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = respostasAluno.monitorizacao.total_saidas_foco;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da página: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaPagina("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaPagina("Perda de foco da janela");
+    });
+
+    function guardarNomeAluno(nome) {
+      respostasAluno.nome_aluno = nome;
+      localStorage.setItem('nome_aluno_ex2_1', nome);
+    }
+
+    // DADOS E GERADOR 2.1 (Sem exemplos de solução expostos)
+    const PerguntasFase2_1 = [
+      { id: 1, alvo: "Qual é o jogo preferido (moda) dos alunos da turma?" },
+      { id: 2, alvo: "Quantas horas dormem, em média, os portugueses?" },
+      { id: 3, alvo: "Quantas horas, em média, jogam os portugueses?" }
+    ];
+
+    function carregar2_1() {
+      const container = document.getElementById('container-exercicios-2-1');
+      container.innerHTML = PerguntasFase2_1.map((p) => `
+        <div class="bg-slate-900 p-4 rounded-xl border border-[#26334d] space-y-3 text-xs">
+          <div class="bg-slate-950 p-3 rounded-lg border border-slate-800">
+            <span class="text-[#ff6b57] font-bold block uppercase tracking-wider text-[10px]">Pergunta-Alvo do Estudo ${p.id}:</span>
+            <p class="text-white font-semibold text-sm">"${p.alvo}"</p>
+          </div>
+          <div>
+            <label class="block text-slate-300 font-semibold mb-1">Escreve a Pergunta Individual (a fazer no inquérito):</label>
+            <input type="text" id="q2_1_${p.id}" placeholder="Escreve aqui a pergunta direta ao inquirido..." onchange="guardarResposta('q2_1_${p.id}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-white focus:outline-none focus:border-[#00e5ff]">
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function guardarResposta(chave, valor) {
+      respostasAluno.respostas[chave] = valor;
+      localStorage.setItem('respostas_ex2_1', JSON.stringify(respostasAluno.respostas));
+    }
+
+    function descarregarResumoJSON() {
+      const nomeDigitado = document.getElementById('nome-aluno-header').value;
+      respostasAluno.nome_aluno = nomeDigitado || "Sem_Nome";
+      respostasAluno.data_submissao = new Date().toISOString();
+
+      const jsonStr = JSON.stringify(respostasAluno, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      
+      const nomeFicheiro = `respostas_2_1_${respostasAluno.nome_aluno.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização ao carregar a página
+    window.onload = function() {
+      carregar2_1();
+
+      const nomeGuardado = localStorage.getItem('nome_aluno_ex2_1');
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        respostasAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem('monitorizacao_ex2_1');
+      if (monGuardada) {
+        respostasAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+      }
+
+      const respGuardadas = localStorage.getItem('respostas_ex2_1');
+      if (respGuardadas) {
+        respostasAluno.respostas = JSON.parse(respGuardadas);
+        Object.entries(respostasAluno.respostas).forEach(([chave, valor]) => {
+          const campo = document.getElementById(chave);
+          if (campo) campo.value = valor;
+        });
+      }
+
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>

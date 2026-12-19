@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia Prático: Dados Bivariados nas Calculadoras Gráficas (10.º Ano)</title>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS DE DESIGN E TEMA (100% AUTÓNOMO - SEM DEPENDÊNCIAS EXTERNAS)
+       ========================================================================== */
+    :root {
+      --bg-body: #0b1120;
+      --bg-card: #131c31;
+      --bg-card-alt: #0f172a;
+      --bg-pill: #1e293b;
+      --border-subtle: #26354d;
+      --border-strong: #3b4f70;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+
+      --accent-cyan: #06b6d4;
+      --accent-cyan-bg: rgba(6, 182, 212, 0.14);
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: rgba(245, 158, 11, 0.14);
+      --accent-rose: #f43f5e;
+      --accent-rose-bg: rgba(244, 63, 94, 0.14);
+      --accent-orange: #fb923c;
+      --accent-orange-bg: rgba(251, 146, 60, 0.14);
+      --accent-emerald: #10b981;
+      --accent-emerald-bg: rgba(16, 185, 129, 0.14);
+
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      padding: 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* ==========================================================================
+       CABEÇALHO E EXEMPLO GUIADO DO MANUAL
+       ========================================================================== */
+    .header-card {
+      background: linear-gradient(135deg, #131c31 0%, #172542 100%);
+      border: 1px solid var(--border-subtle);
+      border-left: 5px solid var(--accent-cyan);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge-top {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      background: var(--accent-cyan-bg);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.2;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* Bloco Interativo do Exemplo 44 */
+    .example-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .example-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .example-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .example-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .example-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .data-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      text-align: center;
+      background: var(--bg-card-alt);
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 8px 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    table.data-table th {
+      background: #1a2742;
+      color: #e2e8f0;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .row-x td { color: #38bdf8; font-weight: 700; font-family: monospace; font-size: 0.92rem; }
+    .row-y td { color: #fbbf24; font-weight: 700; font-family: monospace; font-size: 0.92rem; }
+
+    .target-results {
+      background: var(--bg-card-alt);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.85rem;
+    }
+
+    .target-results h4 {
+      color: var(--accent-emerald);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .result-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .res-pill {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.88rem;
+      color: #f8fafc;
+    }
+
+    /* ==========================================================================
+       SISTEMA DE NAVEGAÇÃO DUPLA (MODO + SEPARADORES)
+       ========================================================================== */
+    .nav-wrapper {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .mode-switch {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mode-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .mode-buttons {
+      display: inline-flex;
+      background: var(--bg-card-alt);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-cyan);
+      color: #082f49;
+      box-shadow: 0 2px 8px rgba(6, 182, 212, 0.35);
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: var(--bg-card-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--border-strong);
+      color: #ffffff;
+    }
+
+    .tab-btn.active-casio {
+      background: var(--accent-cyan-bg);
+      border-color: var(--accent-cyan);
+      color: #67e8f9;
+    }
+
+    .tab-btn.active-ti84 {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+      color: #fcd34d;
+    }
+
+    .tab-btn.active-nspire {
+      background: var(--accent-rose-bg);
+      border-color: var(--accent-rose);
+      color: #fda4af;
+    }
+
+    .tab-btn.active-numworks {
+      background: var(--accent-orange-bg);
+      border-color: var(--accent-orange);
+      color: #fdba74;
+    }
+
+    .tab-btn.active-task {
+      background: var(--accent-emerald-bg);
+      border-color: var(--accent-emerald);
+      color: #6ee7b7;
+    }
+
+    /* ==========================================================================
+       CARTÕES DE CONTEÚDO E TECLAS (KBD)
+       ========================================================================== */
+    .hidden {
+      display: none !important;
+    }
+
+    .section-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .calc-banner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .calc-banner h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .tag-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .step-block {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 840px) {
+      .step-block {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .step-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .step-list li {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .step-list li::before {
+      content: "▸";
+      position: absolute;
+      left: 0;
+      color: var(--accent-cyan);
+      font-weight: bold;
+    }
+
+    .tip-box {
+      margin-top: 12px;
+      background: rgba(245, 158, 11, 0.1);
+      border-left: 3px solid var(--accent-amber);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.82rem;
+      color: #fde68a;
+    }
+
+    /* Botões de Teclado Realistas (KBD) */
+    kbd {
+      display: inline-block;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-bottom: 3px solid #0f172a;
+      border-radius: 6px;
+      padding: 1px 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+      vertical-align: middle;
+    }
+
+    kbd.k-blue {
+      background: #1d4ed8;
+      border-color: #3b82f6;
+      border-bottom-color: #1e3a8a;
+      color: #ffffff;
+    }
+
+    kbd.k-yellow {
+      background: #b45309;
+      border-color: #f59e0b;
+      border-bottom-color: #78350f;
+      color: #ffffff;
+    }
+
+    kbd.k-orange {
+      background: #c2410c;
+      border-color: #fb923c;
+      border-bottom-color: #7c2d12;
+      color: #ffffff;
+    }
+
+    kbd.k-rose {
+      background: #be123c;
+      border-color: #fb7185;
+      border-bottom-color: #881337;
+      color: #ffffff;
+    }
+
+    .svg-frame {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .svg-frame svg {
+      max-width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 2px solid #334155;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    }
+
+    .svg-caption {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       GRELHA COMPARATIVA (MODO POR TAREFA) E ESCALA DE INTERPRETAÇÃO DE r
+       ========================================================================== */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 780px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .mini-calc-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mini-calc-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 800;
+      font-size: 0.96rem;
+    }
+
+    .r-scale-card {
+      background: var(--bg-card-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-top: 6px;
+    }
+
+    .r-scale-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .r-legend-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      font-size: 0.82rem;
+    }
+
+    .r-item {
+      background: #162033;
+      border: 1px solid #283852;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .r-item strong {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      padding: 8px 0 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- =====================================================================
+         1. CABEÇALHO PRINCIPAL
+         ===================================================================== -->
+    <header class="header-card">
+      <div>
+        <span class="badge-top">10.º Ano Profissional • Módulo P2 (Estatística)</span>
+        <h1>Dados Bivariados na Calculadora Gráfica</h1>
+        <p class="subtitle">Guia passo a passo: Diagrama de Dispersão, Coeficiente de Correlação Linear (<strong>r</strong>) e Reta de Regressão (<strong>y = ax + b</strong>).</p>
+      </div>
+      <div style="background:#0f172a; border:1px solid #2a3b55; padding:10px 14px; border-radius:12px; font-size:0.82rem; color:#cbd5e1;">
+        <strong style="color:#38bdf8; display:block;">Regra de Ouro das Listas:</strong>
+        <span><strong>X (List1 / L1 / X1)</strong> = Variável Independente</span><br>
+        <span><strong>Y (List2 / L2 / Y1)</strong> = Variável Dependente</span>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         2. EXEMPLO GUIADO DO MANUAL (EXEMPLO 44 - PÁG. 77)
+         ===================================================================== -->
+    <section class="example-box">
+      <div class="example-header">
+        <div class="example-title">
+          <span style="background:#0284c7; color:white; padding:2px 8px; border-radius:6px; font-size:0.75rem;">EXEMPLO DO MANUAL</span>
+          <span>Exemplo 44: Tempo de Estudo (x) vs. Classificação no Teste (y)</span>
+        </div>
+        <span style="font-size:0.78rem; color:#94a3b8;">Introduz estes 7 pares na tua calculadora para confirmar os valores!</span>
+      </div>
+
+      <div class="example-grid">
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <tr class="row-x">
+              <th>Tempo de estudo / h (x)</th>
+              <td>1</td>
+              <td>1.5</td>
+              <td>2</td>
+              <td>1.5</td>
+              <td>3</td>
+              <td>3</td>
+              <td>3.5</td>
+            </tr>
+            <tr class="row-y">
+              <th>Classificação no teste (y)</th>
+              <td>8</td>
+              <td>9</td>
+              <td>10</td>
+              <td>10</td>
+              <td>12</td>
+              <td>13</td>
+              <td>14</td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="target-results">
+          <h4>Resultados Esperados no Ecrã da Máquina:</h4>
+          <div class="result-pills">
+            <span class="res-pill">r ≈ 0,976</span>
+            <span class="res-pill">a ≈ 2,25</span>
+            <span class="res-pill">b ≈ 5,875</span>
+            <span class="res-pill" style="border-color:#10b981; color:#6ee7b7;">y = 2,25x + 5,875</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. NAVEGAÇÃO DUPLA (POR CALCULADORA vs. POR TAREFA)
+         ===================================================================== -->
+    <nav class="nav-wrapper" aria-label="Navegação do Guia">
+      <div class="mode-switch">
+        <span class="mode-label">Modo de Consulta:</span>
+        <div class="mode-buttons">
+          <button id="btn-mode-calc" class="mode-btn active" onclick="setMode('calc')">📱 Por Calculadora</button>
+          <button id="btn-mode-task" class="mode-btn" onclick="setMode('task')">📊 Por Tarefa (Comparar)</button>
+        </div>
+      </div>
+
+      <!-- Separadores: MODO POR CALCULADORA -->
+      <div id="tabs-calc" class="tabs-bar">
+        <button id="tab-casio" class="tab-btn active-casio" onclick="openCalcTab('casio')">
+          <span>CASIO fx-CG50</span>
+        </button>
+        <button id="tab-ti84" class="tab-btn" onclick="openCalcTab('ti84')">
+          <span>TI-84 Plus C</span>
+        </button>
+        <button id="tab-nspire" class="tab-btn" onclick="openCalcTab('nspire')">
+          <span>TI-Nspire CX</span>
+        </button>
+        <button id="tab-numworks" class="tab-btn" onclick="openCalcTab('numworks')">
+          <span>NumWorks</span>
+        </button>
+      </div>
+
+      <!-- Separadores: MODO POR TAREFA -->
+      <div id="tabs-task" class="tabs-bar hidden">
+        <button id="tab-dispersao" class="tab-btn active-task" onclick="openTaskTab('dispersao')">
+          <span>1. Diagrama de Dispersão</span>
+        </button>
+        <button id="tab-correlacao" class="tab-btn" onclick="openTaskTab('correlacao')">
+          <span>2. Coeficiente de Correlação (r)</span>
+        </button>
+        <button id="tab-regressao" class="tab-btn" onclick="openTaskTab('regressao')">
+          <span>3. Reta de Regressão & Previsões</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- =====================================================================
+         CONTEÚDO MODO 1: POR CALCULADORA
+         ===================================================================== -->
+    <div id="view-calc">
+
+      <!-- -------------------------------------------------------------------
+           CALCULADORA 1: CASIO fx-CG50 (Págs. 77, 78 e 81 do Manual)
+           ------------------------------------------------------------------- -->
+      <section id="panel-casio" class="section-card">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-cyan-bg); color:#67e8f9; border:1px solid #06b6d4;">Manual Oficial • Págs. 77, 78 e 81</span>
+            <h2>CASIO fx-CG50</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Menu Principal: <kbd class="k-blue">2: Statistics</kbd></span>
+        </div>
+
+        <!-- Passo 1: Diagrama de Dispersão -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#38bdf8;">
+              <span class="step-num" style="background:#38bdf8;">1</span>
+              <span>Introduzir Dados e Criar Diagrama de Dispersão</span>
+            </div>
+            <ul class="step-list">
+              <li>No menu <strong>Statistics</strong>, introduz os valores de <strong>x</strong> em <strong>List 1</strong> e os valores de <strong>y</strong> em <strong>List 2</strong>.</li>
+              <li>Prime <kbd class="k-blue">GRAPH</kbd> (<kbd>F1</kbd>) e depois <kbd>SET</kbd> (<kbd>F6</kbd>) para configurar o gráfico.</li>
+              <li>Em <strong>StatGraph1</strong>, define:
+                <br>• <strong>Graph Type:</strong> <span style="color:#67e8f9; font-weight:700;">Scatter</span>
+                <br>• <strong>XList:</strong> <span style="color:#fff; font-weight:700;">List1</span> &nbsp;|&nbsp; <strong>YList:</strong> <span style="color:#fff; font-weight:700;">List2</span> &nbsp;|&nbsp; <strong>Frequency:</strong> 1
+              </li>
+              <li>Prime <kbd>EXIT</kbd> e seleciona <kbd class="k-blue">GRAPH1</kbd> (<kbd>F1</kbd>) para ver a nuvem de pontos.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="190" viewBox="0 0 310 190">
+              <rect width="310" height="190" fill="#f8fafc"/>
+              <rect width="310" height="22" fill="#1e3a8a"/>
+              <text x="10" y="15" fill="#fff" font-family="monospace" font-size="11" font-weight="bold">StatGraph1</text>
+              <rect x="0" y="24" width="310" height="20" fill="#1e293b"/>
+              <text x="10" y="38" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">Graph Type : Scatter</text>
+              <text x="10" y="58" fill="#0f172a" font-family="monospace" font-size="11">XList      : List1</text>
+              <text x="10" y="76" fill="#0f172a" font-family="monospace" font-size="11">YList      : List2</text>
+              <text x="10" y="94" fill="#0f172a" font-family="monospace" font-size="11">Frequency  : 1</text>
+              <text x="10" y="112" fill="#64748b" font-family="monospace" font-size="11">Mark Type  : □</text>
+              <text x="10" y="130" fill="#64748b" font-family="monospace" font-size="11">Color Link : Off</text>
+              <!-- Barra F1-F6 -->
+              <rect x="0" y="166" width="310" height="24" fill="#0f172a"/>
+              <rect x="4" y="169" width="54" height="18" rx="3" fill="#0284c7"/>
+              <text x="11" y="181" fill="#fff" font-family="monospace" font-size="10" font-weight="bold">Scatter</text>
+              <text x="68" y="181" fill="#94a3b8" font-family="monospace" font-size="10">xyLine</text>
+              <text x="118" y="181" fill="#94a3b8" font-family="monospace" font-size="10">NPP</text>
+              <text x="155" y="181" fill="#94a3b8" font-family="monospace" font-size="10">Pie</text>
+              <text x="195" y="181" fill="#94a3b8" font-family="monospace" font-size="10">Bar</text>
+            </svg>
+            <span class="svg-caption">Configuração StatGraph1 (CASIO fx-CG50)</span>
+          </div>
+        </div>
+
+        <!-- Passo 2: Coeficiente de Correlação r -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#38bdf8;">
+              <span class="step-num" style="background:#38bdf8;">2</span>
+              <span>Calcular o Coeficiente de Correlação Linear (r)</span>
+            </div>
+            <ul class="step-list">
+              <li>A partir do diagrama de dispersão no ecrã, prime <kbd class="k-blue">CALC</kbd> (<kbd>F1</kbd>) $\rightarrow$ <kbd>X</kbd> (<kbd>F2</kbd>) $\rightarrow$ <kbd class="k-blue">ax+b</kbd> (<kbd>F1</kbd>).</li>
+              <li><em>Alternativa a partir das listas:</em> prime <kbd class="k-blue">CALC</kbd> (<kbd>F2</kbd>) $\rightarrow$ <kbd>REG</kbd> (<kbd>F3</kbd>) $\rightarrow$ <kbd>X</kbd> (<kbd>F1</kbd>) $\rightarrow$ <kbd>ax+b</kbd> (<kbd>F1</kbd>).</li>
+              <li>Lê o valor de <strong>r</strong> diretamente no ecrã <strong>LinearReg(ax+b)</strong> (no Exemplo 44: <strong>r ≈ 0,9759</strong>).</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="190" viewBox="0 0 310 190">
+              <rect width="310" height="190" fill="#f8fafc"/>
+              <rect width="310" height="22" fill="#1e3a8a"/>
+              <text x="10" y="15" fill="#fff" font-family="monospace" font-size="11" font-weight="bold">LinearReg(ax+b)</text>
+              <text x="14" y="42" fill="#0f172a" font-family="monospace" font-size="11">a   = 2.25</text>
+              <text x="195" y="42" fill="#0284c7" font-family="monospace" font-size="10" font-weight="bold">← Declive</text>
+              <text x="14" y="60" fill="#0f172a" font-family="monospace" font-size="11">b   = 5.875</text>
+              <text x="195" y="60" fill="#0284c7" font-family="monospace" font-size="10" font-weight="bold">← Ord. origem</text>
+              <!-- Destaque para r -->
+              <rect x="8" y="67" width="180" height="19" rx="4" fill="#fef08a" stroke="#eab308" stroke-width="1.5"/>
+              <text x="14" y="80" fill="#b45309" font-family="monospace" font-size="11" font-weight="bold">r   = 0.97588497</text>
+              <text x="195" y="80" fill="#b45309" font-family="monospace" font-size="10" font-weight="bold">← Correlação</text>
+              <text x="14" y="100" fill="#64748b" font-family="monospace" font-size="11">r²  = 0.95235148</text>
+              <text x="14" y="118" fill="#64748b" font-family="monospace" font-size="11">MSe = 0.275</text>
+              <text x="14" y="136" fill="#0f172a" font-family="monospace" font-size="11">y = ax + b</text>
+              <!-- Barra F1-F6 -->
+              <rect x="0" y="166" width="310" height="24" fill="#0f172a"/>
+              <rect x="200" y="169" width="48" height="18" rx="3" fill="#334155"/>
+              <text x="210" y="181" fill="#e2e8f0" font-family="monospace" font-size="10">COPY</text>
+              <rect x="254" y="169" width="50" height="18" rx="3" fill="#0284c7"/>
+              <text x="265" y="181" fill="#fff" font-family="monospace" font-size="10" font-weight="bold">DRAW</text>
+            </svg>
+            <span class="svg-caption">Ecrã de resultados LinearReg(ax+b)</span>
+          </div>
+        </div>
+
+        <!-- Passo 3: Reta de Regressão e Estimativas -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#38bdf8;">
+              <span class="step-num" style="background:#38bdf8;">3</span>
+              <span>Reta de Regressão (y = ax + b) e Estimativas</span>
+            </div>
+            <ul class="step-list">
+              <li>Os coeficientes da reta aparecem no mesmo ecrã: substitui <strong>a</strong> e <strong>b</strong> para escrever a equação: <strong>y = 2,25x + 5,875</strong>.</li>
+              <li>Para desenhar a reta sobre o diagrama de dispersão, prime <kbd class="k-blue">DRAW</kbd> (<kbd>F6</kbd>).</li>
+              <li><strong>Para fazer previsões/estimativas:</strong> no gráfico com a reta desenhada, prime <kbd>SHIFT</kbd> + <kbd>F1</kbd> (<strong>Trace</strong>) ou usa <kbd>SHIFT</kbd> + <kbd>F5</kbd> (<strong>G-Solv</strong> $\rightarrow$ <strong>Y-CAL</strong>) e escreve o valor de <strong>x</strong> pretendido.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="180" viewBox="0 0 310 180">
+              <rect width="310" height="180" fill="#f8fafc"/>
+              <rect width="310" height="20" fill="#1e3a8a"/>
+              <text x="10" y="14" fill="#fff" font-family="monospace" font-size="10" font-weight="bold">StatGraph1 + Reta DRAW (F6)</text>
+              <!-- Eixos -->
+              <line x1="35" y1="150" x2="285" y2="150" stroke="#475569" stroke-width="1.5"/>
+              <line x1="35" y1="30" x2="35" y2="150" stroke="#475569" stroke-width="1.5"/>
+              <!-- Reta de Regressão -->
+              <line x1="45" y1="138" x2="275" y2="42" stroke="#0284c7" stroke-width="2.5"/>
+              <!-- Pontos Exemplo 44 -->
+              <circle cx="60" cy="133" r="4" fill="#dc2626"/>
+              <circle cx="95" cy="118" r="4" fill="#dc2626"/>
+              <circle cx="95" cy="105" r="4" fill="#dc2626"/>
+              <circle cx="135" cy="105" r="4" fill="#dc2626"/>
+              <circle cx="210" cy="74" r="4" fill="#dc2626"/>
+              <circle cx="210" cy="60" r="4" fill="#dc2626"/>
+              <circle cx="250" cy="48" r="4" fill="#dc2626"/>
+              <text x="145" y="168" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">y = 2.25x + 5.875</text>
+            </svg>
+            <span class="svg-caption">Diagrama de dispersão com reta ajustada</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           CALCULADORA 2: TI-84 PLUS C (Guia Prático - Págs. 102-103)
+           ------------------------------------------------------------------- -->
+      <section id="panel-ti84" class="section-card hidden">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-amber-bg); color:#fcd34d; border:1px solid #f59e0b;">Guia Tecnológico • Págs. 102–103</span>
+            <h2>TI-84 Plus / TI-84 Plus C</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Tecla Base: <kbd>STAT</kbd></span>
+        </div>
+
+        <!-- Passo 1 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fbbf24;">
+              <span class="step-num" style="background:#fbbf24;">1</span>
+              <span>Introduzir Dados e Diagrama de Dispersão</span>
+            </div>
+            <ul class="step-list">
+              <li>Prime <kbd>STAT</kbd> $\rightarrow$ <kbd>1: Edit...</kbd> e preenche <strong>L1</strong> (valores de <strong>x</strong>) e <strong>L2</strong> (valores de <strong>y</strong>).</li>
+              <li>Prime <kbd class="k-blue">2nd</kbd> + <kbd>Y=</kbd> (<strong>STAT PLOT</strong>) $\rightarrow$ <kbd>1: Plot1...</kbd> $\rightarrow$ seleciona <strong>On</strong>.</li>
+              <li>Em <strong>Type</strong>, escolhe o 1.º ícone (nuvem de pontos / <strong>Scatter</strong>) e define <strong>Xlist: L1</strong> e <strong>Ylist: L2</strong>.</li>
+              <li>Prime <kbd>GRAPH</kbd> e depois <kbd>ZOOM</kbd> $\rightarrow$ <kbd>9: ZoomStat</kbd> para ajustar a janela aos pontos.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="185" viewBox="0 0 310 185">
+              <rect width="310" height="185" fill="#0f172a"/>
+              <rect width="310" height="22" fill="#334155"/>
+              <text x="10" y="15" fill="#f8fafc" font-family="monospace" font-size="10">NORMAL FLOAT AUTO a+bi DEGREE MP</text>
+              <text x="14" y="42" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">Plot1  Plot2  Plot3</text>
+              <text x="14" y="64" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">On   Off</text>
+              <text x="14" y="86" fill="#e2e8f0" font-family="monospace" font-size="11">Type : [•••] (Scatter)</text>
+              <text x="14" y="108" fill="#e2e8f0" font-family="monospace" font-size="11">Xlist: L1</text>
+              <text x="14" y="130" fill="#e2e8f0" font-family="monospace" font-size="11">Ylist: L2</text>
+              <text x="14" y="152" fill="#94a3b8" font-family="monospace" font-size="11">Mark : □   Color: BLUE</text>
+            </svg>
+            <span class="svg-caption">Configuração do STAT PLOT na TI-84 Plus C</span>
+          </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fbbf24;">
+              <span class="step-num" style="background:#fbbf24;">2</span>
+              <span>Ativar Diagnóstico e Calcular Correlação (r)</span>
+            </div>
+            <ul class="step-list">
+              <li><strong>Passo obrigatório para aparecer o r:</strong> prime <kbd>MODE</kbd>, desce até <strong>STAT DIAGNOSTIC</strong> e seleciona <strong>ON</strong> (<kbd>ENTER</kbd>).</li>
+              <li>Prime <kbd>STAT</kbd> $\rightarrow$ seta <kbd>→</kbd> para <strong>CALC</strong> $\rightarrow$ <kbd>4: LinReg(ax+b)</kbd>.</li>
+              <li>Confirma <strong>Xlist: L1</strong> e <strong>Ylist: L2</strong>, desce até <strong>Calculate</strong> e prime <kbd>ENTER</kbd>.</li>
+            </ul>
+            <div class="tip-box">
+              <strong>Atenção:</strong> Se o valor de <strong>r</strong> não aparecer no ecrã, é porque o <em>STAT DIAGNOSTIC</em> ficou em OFF no menu MODE!
+            </div>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="185" viewBox="0 0 310 185">
+              <rect width="310" height="185" fill="#0f172a"/>
+              <rect width="310" height="22" fill="#334155"/>
+              <text x="10" y="15" fill="#f8fafc" font-family="monospace" font-size="10">NORMAL FLOAT AUTO a+bi DEGREE MP</text>
+              <rect x="95" y="28" width="120" height="20" rx="3" fill="#334155"/>
+              <text x="115" y="42" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">LinReg(ax+b)</text>
+              <text x="16" y="68" fill="#e2e8f0" font-family="monospace" font-size="11">y = ax + b</text>
+              <text x="16" y="88" fill="#e2e8f0" font-family="monospace" font-size="11">a = 2.25</text>
+              <text x="16" y="108" fill="#e2e8f0" font-family="monospace" font-size="11">b = 5.875</text>
+              <text x="16" y="128" fill="#94a3b8" font-family="monospace" font-size="11">r²= .95235148</text>
+              <rect x="12" y="136" width="185" height="20" rx="4" fill="#78350f" stroke="#f59e0b"/>
+              <text x="16" y="150" fill="#fde047" font-family="monospace" font-size="11" font-weight="bold">r = .97588497</text>
+            </svg>
+            <span class="svg-caption">Ecrã LinReg com STAT DIAGNOSTIC ON</span>
+          </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fbbf24;">
+              <span class="step-num" style="background:#fbbf24;">3</span>
+              <span>Guardar e Desenhar a Reta de Regressão</span>
+            </div>
+            <ul class="step-list">
+              <li>No ecrã de configuração de <strong>LinReg(ax+b)</strong>, coloca o cursor em <strong>Store RegEQ:</strong>.</li>
+              <li>Para escrever <strong>Y1</strong>: prime <kbd>VARS</kbd> $\rightarrow$ seta <kbd>→</kbd> para <strong>Y-VARS</strong> $\rightarrow$ <kbd>1: Function...</kbd> $\rightarrow$ <kbd>1: Y1</kbd>.</li>
+              <li>Desce até <strong>Calculate</strong> (<kbd>ENTER</kbd>) e prime <kbd>GRAPH</kbd> para desenhar a reta sobre os pontos.</li>
+              <li><strong>Para estimativas:</strong> prime <kbd class="k-blue">2nd</kbd> + <kbd>TRACE</kbd> (<strong>CALC</strong>) $\rightarrow$ <kbd>1: value</kbd> e escreve o valor de <strong>X</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="180" viewBox="0 0 310 180">
+              <rect width="310" height="180" fill="#0f172a"/>
+              <rect width="310" height="22" fill="#334155"/>
+              <text x="115" y="15" fill="#fbbf24" font-family="monospace" font-size="11" font-weight="bold">LinReg(ax+b)</text>
+              <text x="18" y="48" fill="#cbd5e1" font-family="monospace" font-size="11">Xlist     : L1</text>
+              <text x="18" y="70" fill="#cbd5e1" font-family="monospace" font-size="11">Ylist     : L2</text>
+              <text x="18" y="92" fill="#94a3b8" font-family="monospace" font-size="11">FreqList  :</text>
+              <rect x="14" y="100" width="210" height="22" rx="4" fill="#1e293b" stroke="#38bdf8"/>
+              <text x="18" y="115" fill="#38bdf8" font-family="monospace" font-size="11" font-weight="bold">Store RegEQ: Y1</text>
+              <rect x="18" y="136" width="95" height="24" rx="4" fill="#f59e0b"/>
+              <text x="28" y="152" fill="#0f172a" font-family="monospace" font-size="11" font-weight="bold">Calculate</text>
+            </svg>
+            <span class="svg-caption">Guardar a equação em Y1 antes de calcular</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           CALCULADORA 3: TI-NSPIRE CX (Guia Prático - Págs. 102-103)
+           ------------------------------------------------------------------- -->
+      <section id="panel-nspire" class="section-card hidden">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-rose-bg); color:#fda4af; border:1px solid #f43f5e;">Guia Tecnológico • Págs. 102–103</span>
+            <h2>TI-Nspire CX / CX II-T</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Aplicações: <kbd class="k-rose">Listas e Folha de Cálculo</kbd> + <kbd class="k-rose">Dados e Estatística</kbd></span>
+        </div>
+
+        <!-- Passo 1 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fb7185;">
+              <span class="step-num" style="background:#fb7185;">1</span>
+              <span>Nomear Listas e Criar Diagrama de Dispersão</span>
+            </div>
+            <ul class="step-list">
+              <li>Na aplicação <strong>Listas e Folha de Cálculo</strong>, dá nome às duas colunas no topo (ex.: <code style="color:#fda4af;">x</code> na coluna A e <code style="color:#fda4af;">y</code> na coluna B) e introduz os dados.</li>
+              <li>Insere uma nova página (<kbd>CTRL</kbd> + <kbd>I</kbd>) e escolhe <strong>Dados e Estatística</strong>.</li>
+              <li>Clica na legenda do eixo horizontal ("Clicar para adicionar variável") e escolhe <strong>x</strong>; depois clica no eixo vertical e escolhe <strong>y</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="185" viewBox="0 0 310 185">
+              <rect width="310" height="185" fill="#f8fafc"/>
+              <rect width="310" height="22" fill="#be123c"/>
+              <text x="10" y="15" fill="#fff" font-family="sans-serif" font-size="10" font-weight="bold">1.1  1.2  Dados e Estatística</text>
+              <!-- Área gráfica -->
+              <line x1="40" y1="150" x2="285" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="40" y1="30" x2="40" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <text x="16" y="95" fill="#be123c" font-family="sans-serif" font-size="11" font-weight="bold">y</text>
+              <text x="160" y="172" fill="#be123c" font-family="sans-serif" font-size="11" font-weight="bold">x</text>
+              <!-- Pontos azuis -->
+              <circle cx="65" cy="133" r="4.5" fill="#0284c7"/>
+              <circle cx="100" cy="118" r="4.5" fill="#0284c7"/>
+              <circle cx="100" cy="105" r="4.5" fill="#0284c7"/>
+              <circle cx="140" cy="105" r="4.5" fill="#0284c7"/>
+              <circle cx="215" cy="74" r="4.5" fill="#0284c7"/>
+              <circle cx="215" cy="60" r="4.5" fill="#0284c7"/>
+              <circle cx="255" cy="48" r="4.5" fill="#0284c7"/>
+            </svg>
+            <span class="svg-caption">Eixos legendados na página Dados e Estatística</span>
+          </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fb7185;">
+              <span class="step-num" style="background:#fb7185;">2</span>
+              <span>Mostrar a Reta de Regressão no Gráfico</span>
+            </div>
+            <ul class="step-list">
+              <li>Na página <strong>Dados e Estatística</strong> com o diagrama de dispersão visível, prime <kbd>MENU</kbd>.</li>
+              <li>Seleciona <kbd>4: Analisar</kbd> $\rightarrow$ <kbd>6: Regressão</kbd> $\rightarrow$ <kbd class="k-rose">1: Mostrar linear (mx+b)</kbd>.</li>
+              <li>A reta surge imediatamente desenhada sobre os pontos juntamente com a sua equação (<strong>y = 2.25x + 5.875</strong>).</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="185" viewBox="0 0 310 185">
+              <rect width="310" height="185" fill="#f8fafc"/>
+              <rect width="310" height="22" fill="#be123c"/>
+              <text x="10" y="15" fill="#fff" font-family="sans-serif" font-size="10" font-weight="bold">1.2  Mostrar linear (mx+b)</text>
+              <line x1="40" y1="150" x2="285" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <line x1="40" y1="30" x2="40" y2="150" stroke="#64748b" stroke-width="1.5"/>
+              <!-- Reta -->
+              <line x1="50" y1="140" x2="275" y2="40" stroke="#0f172a" stroke-width="2"/>
+              <rect x="65" y="34" width="145" height="20" rx="4" fill="#ffe4e6" stroke="#f43f5e"/>
+              <text x="72" y="48" fill="#9f1239" font-family="monospace" font-size="10" font-weight="bold">y = 2.25·x + 5.875</text>
+              <!-- Pontos -->
+              <circle cx="65" cy="133" r="4" fill="#0284c7"/>
+              <circle cx="100" cy="118" r="4" fill="#0284c7"/>
+              <circle cx="100" cy="105" r="4" fill="#0284c7"/>
+              <circle cx="140" cy="105" r="4" fill="#0284c7"/>
+              <circle cx="215" cy="74" r="4" fill="#0284c7"/>
+              <circle cx="215" cy="60" r="4" fill="#0284c7"/>
+              <circle cx="255" cy="48" r="4" fill="#0284c7"/>
+            </svg>
+            <span class="svg-caption">Reta e equação exibidas no gráfico</span>
+          </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fb7185;">
+              <span class="step-num" style="background:#fb7185;">3</span>
+              <span>Obter o Coeficiente de Correlação (r) na Folha de Cálculo</span>
+            </div>
+            <ul class="step-list">
+              <li>Volta ao separador <strong>1.1</strong> (<strong>Listas e Folha de Cálculo</strong>) clicando no topo ou com <kbd>CTRL</kbd> + <kbd>←</kbd>.</li>
+              <li>Prime <kbd>MENU</kbd> $\rightarrow$ <kbd>4: Estatística</kbd> $\rightarrow$ <kbd>1: Cálculos estatísticos</kbd> $\rightarrow$ <kbd class="k-rose">3: Regressão linear (mx+b)</kbd>.</li>
+              <li>Indica <strong>Lista X: x</strong> e <strong>Lista Y: y</strong> e prime <strong>OK</strong>.</li>
+              <li>Na coluna de resultados aparecem <strong>m</strong> (declive), <strong>b</strong> (ordenada na origem), <strong>r²</strong> e <strong>r</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="185" viewBox="0 0 310 185">
+              <rect width="310" height="185" fill="#fff"/>
+              <rect width="310" height="22" fill="#be123c"/>
+              <text x="10" y="15" fill="#fff" font-family="sans-serif" font-size="10" font-weight="bold">1.1  Listas e Folha de Cálculo</text>
+              <rect x="0" y="22" width="310" height="20" fill="#e2e8f0"/>
+              <text x="16" y="36" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">A x</text>
+              <text x="70" y="36" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">B y</text>
+              <text x="135" y="36" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">C</text>
+              <text x="215" y="36" fill="#0f172a" font-family="monospace" font-size="10" font-weight="bold">D</text>
+              <line x1="55" y1="22" x2="55" y2="185" stroke="#cbd5e1"/>
+              <line x1="115" y1="22" x2="115" y2="185" stroke="#cbd5e1"/>
+              <line x1="195" y1="22" x2="195" y2="185" stroke="#cbd5e1"/>
+              <!-- Resultados nas colunas C e D -->
+              <text x="125" y="60" fill="#0f172a" font-family="monospace" font-size="10">RegEqn</text>
+              <text x="205" y="60" fill="#0f172a" font-family="monospace" font-size="10">m*x+b</text>
+              <text x="125" y="82" fill="#0f172a" font-family="monospace" font-size="10">m</text>
+              <text x="205" y="82" fill="#0f172a" font-family="monospace" font-size="10">2.25</text>
+              <text x="125" y="104" fill="#0f172a" font-family="monospace" font-size="10">b</text>
+              <text x="205" y="104" fill="#0f172a" font-family="monospace" font-size="10">5.875</text>
+              <text x="125" y="126" fill="#64748b" font-family="monospace" font-size="10">r²</text>
+              <text x="205" y="126" fill="#64748b" font-family="monospace" font-size="10">0.95235</text>
+              <rect x="120" y="135" width="180" height="20" rx="3" fill="#ffe4e6" stroke="#f43f5e"/>
+              <text x="125" y="149" fill="#be123c" font-family="monospace" font-size="10" font-weight="bold">r</text>
+              <text x="205" y="149" fill="#be123c" font-family="monospace" font-size="10" font-weight="bold">0.97588</text>
+            </svg>
+            <span class="svg-caption">Coeficiente r calculado na folha de cálculo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           CALCULADORA 4: NUMWORKS (Guia Prático - Págs. 102-103)
+           ------------------------------------------------------------------- -->
+      <section id="panel-numworks" class="section-card hidden">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-orange-bg); color:#fdba74; border:1px solid #fb923c;">Guia Tecnológico • Págs. 102–103</span>
+            <h2>NumWorks</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Aplicação: <kbd class="k-orange">Regressão</kbd></span>
+        </div>
+
+        <!-- Passo 1 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fb923c;">
+              <span class="step-num" style="background:#fb923c;">1</span>
+              <span>Introduzir os Dados em X1 e Y1</span>
+            </div>
+            <ul class="step-list">
+              <li>No ecrã inicial, abre a aplicação <strong>Regressão</strong>.</li>
+              <li>No separador <strong>Dados</strong>, introduz a variável independente na coluna <strong>X1</strong> e a variável dependente na coluna <strong>Y1</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="175" viewBox="0 0 310 175">
+              <rect width="310" height="175" fill="#f8fafc"/>
+              <rect width="310" height="20" fill="#ea580c"/>
+              <text x="115" y="14" fill="#fff" font-family="sans-serif" font-size="10" font-weight="bold">REGRESSÃO</text>
+              <rect x="0" y="20" width="310" height="20" fill="#fed7aa"/>
+              <rect x="10" y="20" width="85" height="20" fill="#fff7ed"/>
+              <text x="36" y="34" fill="#ea580c" font-family="sans-serif" font-size="10" font-weight="bold">Dados</text>
+              <text x="135" y="34" fill="#7c2d12" font-family="sans-serif" font-size="10">Gráfico</text>
+              <text x="235" y="34" fill="#7c2d12" font-family="sans-serif" font-size="10">Estat</text>
+              <!-- Tabela X1 Y1 -->
+              <rect x="0" y="40" width="310" height="20" fill="#e2e8f0"/>
+              <text x="65" y="54" fill="#dc2626" font-family="monospace" font-size="11" font-weight="bold">X1</text>
+              <text x="175" y="54" fill="#dc2626" font-family="monospace" font-size="11" font-weight="bold">Y1</text>
+              <line x1="125" y1="40" x2="125" y2="175" stroke="#cbd5e1"/>
+              <line x1="235" y1="40" x2="235" y2="175" stroke="#cbd5e1"/>
+              <text x="68" y="76" fill="#0f172a" font-family="monospace" font-size="11">1</text>
+              <text x="178" y="76" fill="#0f172a" font-family="monospace" font-size="11">8</text>
+              <text x="64" y="96" fill="#0f172a" font-family="monospace" font-size="11">1.5</text>
+              <text x="178" y="96" fill="#0f172a" font-family="monospace" font-size="11">9</text>
+              <text x="68" y="116" fill="#0f172a" font-family="monospace" font-size="11">2</text>
+              <text x="175" y="116" fill="#0f172a" font-family="monospace" font-size="11">10</text>
+              <text x="64" y="136" fill="#0f172a" font-family="monospace" font-size="11">1.5</text>
+              <text x="175" y="136" fill="#0f172a" font-family="monospace" font-size="11">10</text>
+            </svg>
+            <span class="svg-caption">Separador Dados na NumWorks</span>
+          </div>
+        </div>
+
+        <!-- Passo 2 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fb923c;">
+              <span class="step-num" style="background:#fb923c;">2</span>
+              <span>Diagrama de Dispersão e Reta de Regressão</span>
+            </div>
+            <ul class="step-list">
+              <li>Sobe com a seta e muda para o separador <strong>Gráfico</strong> no topo do ecrã.</li>
+              <li>A máquina desenha automaticamente o <strong>diagrama de dispersão</strong> e a <strong>reta de regressão linear</strong> (e assinala o centro de gravidade $(\bar{x}, \bar{y})$).</li>
+              <li>Se precisares de mudar o modelo, prime <kbd class="k-orange">OK</kbd> $\rightarrow$ <strong>Regressão</strong> $\rightarrow$ escolhe <strong>Linear (ax+b)</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="175" viewBox="0 0 310 175">
+              <rect width="310" height="175" fill="#fff"/>
+              <rect width="310" height="20" fill="#ea580c"/>
+              <text x="115" y="14" fill="#fff" font-family="sans-serif" font-size="10" font-weight="bold">REGRESSÃO</text>
+              <rect x="0" y="20" width="310" height="20" fill="#fed7aa"/>
+              <text x="36" y="34" fill="#7c2d12" font-family="sans-serif" font-size="10">Dados</text>
+              <rect x="112" y="20" width="85" height="20" fill="#fff7ed"/>
+              <text x="135" y="34" fill="#ea580c" font-family="sans-serif" font-size="10" font-weight="bold">Gráfico</text>
+              <text x="235" y="34" fill="#7c2d12" font-family="sans-serif" font-size="10">Estat</text>
+              <!-- Grelha e Reta -->
+              <line x1="35" y1="145" x2="285" y2="145" stroke="#94a3b8"/>
+              <line x1="35" y1="50" x2="35" y2="145" stroke="#94a3b8"/>
+              <line x1="45" y1="138" x2="275" y2="55" stroke="#dc2626" stroke-width="2"/>
+              <circle cx="65" cy="130" r="3.5" fill="#dc2626"/>
+              <circle cx="100" cy="118" r="3.5" fill="#dc2626"/>
+              <circle cx="100" cy="106" r="3.5" fill="#dc2626"/>
+              <circle cx="140" cy="106" r="3.5" fill="#dc2626"/>
+              <circle cx="215" cy="78" r="3.5" fill="#dc2626"/>
+              <circle cx="255" cy="58" r="3.5" fill="#dc2626"/>
+              <rect x="0" y="155" width="310" height="20" fill="#f1f5f9"/>
+              <text x="12" y="169" fill="#334155" font-family="monospace" font-size="9">Centro de gravidade   x̄=2.21  ȳ=10.86</text>
+            </svg>
+            <span class="svg-caption">Gráfico e reta automáticos na NumWorks</span>
+          </div>
+        </div>
+
+        <!-- Passo 3 -->
+        <div class="step-block">
+          <div>
+            <div class="step-title" style="color:#fb923c;">
+              <span class="step-num" style="background:#fb923c;">3</span>
+              <span>Coeficiente r, Equação e Estimativas (Previsões)</span>
+            </div>
+            <ul class="step-list">
+              <li>No separador <strong>Gráfico</strong>, prime novamente <kbd class="k-orange">OK</kbd> para abrir o painel de detalhes da regressão.</li>
+              <li>Vês logo a equação <strong>y = 2.25x + 5.875</strong>, o coeficiente de correlação <strong>r = 0.975885</strong> e <strong>r²</strong>.</li>
+              <li>Desce nesse mesmo menu até <strong>Previsão dado X</strong> (ou <strong>Previsão dado Y</strong>) e prime <kbd class="k-orange">OK</kbd> para calcular estimativas diretamente sem fazer contas à mão!</li>
+            </ul>
+          </div>
+
+          <div class="svg-frame">
+            <svg width="310" height="175" viewBox="0 0 310 175">
+              <rect width="310" height="175" fill="#f8fafc"/>
+              <rect width="310" height="20" fill="#ea580c"/>
+              <text x="135" y="14" fill="#fff" font-family="sans-serif" font-size="10" font-weight="bold">X1/Y1</text>
+              <text x="14" y="42" fill="#0f172a" font-family="monospace" font-size="11" font-weight="bold">y = 2.25x + 5.875</text>
+              <text x="14" y="55" fill="#64748b" font-family="sans-serif" font-size="9">Equação da regressão</text>
+              <line x1="10" y1="62" x2="300" y2="62" stroke="#e2e8f0"/>
+              <rect x="10" y="66" width="290" height="22" rx="4" fill="#ffedd5" stroke="#fb923c"/>
+              <text x="16" y="81" fill="#c2410c" font-family="monospace" font-size="11" font-weight="bold">r                 0.975885</text>
+              <text x="16" y="104" fill="#0f172a" font-family="monospace" font-size="11">r²                0.952351</text>
+              <line x1="10" y1="112" x2="300" y2="112" stroke="#e2e8f0"/>
+              <rect x="10" y="118" width="290" height="22" rx="4" fill="#e0f2fe"/>
+              <text x="16" y="133" fill="#0369a1" font-family="sans-serif" font-size="10" font-weight="bold">Previsão dado X                      ▸</text>
+              <text x="16" y="156" fill="#334155" font-family="sans-serif" font-size="10">Previsão dado Y                      ▸</text>
+            </svg>
+            <span class="svg-caption">Equação, r e ferramenta Previsão dado X</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- =====================================================================
+         CONTEÚDO MODO 2: POR TAREFA (COMPARAÇÃO LADO A LADO)
+         ===================================================================== -->
+    <div id="view-task" class="hidden">
+
+      <!-- -------------------------------------------------------------------
+           TAREFA 1: DIAGRAMA DE DISPERSÃO
+           ------------------------------------------------------------------- -->
+      <section id="panel-dispersao" class="section-card">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-emerald-bg); color:#6ee7b7; border:1px solid #10b981;">Comparação Rápida • Passo 1</span>
+            <h2>Como Construir o Diagrama de Dispersão</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Permite observar visualmente se há associação entre <strong>x</strong> e <strong>y</strong>.</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="mini-calc-card" style="border-top:3px solid #06b6d4;">
+            <div class="mini-calc-head" style="color:#67e8f9;"><span>CASIO fx-CG50</span></div>
+            <ul class="step-list">
+              <li>Menu <strong>Statistics</strong>: <strong>x</strong> em <strong>List 1</strong> e <strong>y</strong> em <strong>List 2</strong>.</li>
+              <li><kbd class="k-blue">GRAPH</kbd> (<kbd>F1</kbd>) $\rightarrow$ <kbd>SET</kbd> (<kbd>F6</kbd>).</li>
+              <li><strong>Graph Type:</strong> Scatter | <strong>XList:</strong> List1 | <strong>YList:</strong> List2.</li>
+              <li><kbd>EXIT</kbd> $\rightarrow$ <kbd class="k-blue">GRAPH1</kbd> (<kbd>F1</kbd>).</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #f59e0b;">
+            <div class="mini-calc-head" style="color:#fcd34d;"><span>TI-84 Plus C</span></div>
+            <ul class="step-list">
+              <li><kbd>STAT</kbd> $\rightarrow$ <kbd>1: Edit</kbd>: <strong>x</strong> em <strong>L1</strong> e <strong>y</strong> em <strong>L2</strong>.</li>
+              <li><kbd class="k-blue">2nd</kbd> + <kbd>Y=</kbd> (<strong>STAT PLOT</strong>) $\rightarrow$ <strong>Plot1 On</strong>.</li>
+              <li>Escolher <strong>Scatter</strong>, <strong>Xlist: L1</strong>, <strong>Ylist: L2</strong>.</li>
+              <li><kbd>GRAPH</kbd> $\rightarrow$ <kbd>ZOOM</kbd> $\rightarrow$ <kbd>9: ZoomStat</kbd>.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #f43f5e;">
+            <div class="mini-calc-head" style="color:#fda4af;"><span>TI-Nspire CX</span></div>
+            <ul class="step-list">
+              <li>Em <strong>Listas e Folha de Cálculo</strong>, nomear colunas (ex.: <strong>x</strong> e <strong>y</strong>).</li>
+              <li>Inserir nova página <strong>Dados e Estatística</strong> (<kbd>CTRL</kbd>+<kbd>I</kbd>).</li>
+              <li>Clicar na base para escolher <strong>x</strong> e na esquerda para escolher <strong>y</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #fb923c;">
+            <div class="mini-calc-head" style="color:#fdba74;"><span>NumWorks</span></div>
+            <ul class="step-list">
+              <li>Abrir aplicação <kbd class="k-orange">Regressão</kbd>.</li>
+              <li>No separador <strong>Dados</strong>, preencher <strong>X1</strong> (independente) e <strong>Y1</strong> (dependente).</li>
+              <li>Mudar para o separador <strong>Gráfico</strong> no topo.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           TAREFA 2: COEFICIENTE DE CORRELAÇÃO LINEAR (r) + ESCALA PÁG. 79
+           ------------------------------------------------------------------- -->
+      <section id="panel-correlacao" class="section-card hidden">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-emerald-bg); color:#6ee7b7; border:1px solid #10b981;">Comparação Rápida • Passo 2</span>
+            <h2>Como Calcular o Coeficiente de Correlação Linear (r)</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Varia sempre entre <strong>−1</strong> e <strong>+1</strong> (pág. 78–79).</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="mini-calc-card" style="border-top:3px solid #06b6d4;">
+            <div class="mini-calc-head" style="color:#67e8f9;"><span>CASIO fx-CG50</span></div>
+            <ul class="step-list">
+              <li>No gráfico de dispersão: <kbd class="k-blue">CALC</kbd> (<kbd>F1</kbd>) $\rightarrow$ <kbd>X</kbd> (<kbd>F2</kbd>) $\rightarrow$ <kbd class="k-blue">ax+b</kbd> (<kbd>F1</kbd>).</li>
+              <li>Ou nas listas: <kbd class="k-blue">CALC</kbd> (<kbd>F2</kbd>) $\rightarrow$ <kbd>REG</kbd> (<kbd>F3</kbd>) $\rightarrow$ <kbd>X</kbd> (<kbd>F1</kbd>) $\rightarrow$ <kbd>ax+b</kbd> (<kbd>F1</kbd>).</li>
+              <li>Ler a linha <strong>r = ...</strong> no ecrã.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #f59e0b;">
+            <div class="mini-calc-head" style="color:#fcd34d;"><span>TI-84 Plus C</span></div>
+            <ul class="step-list">
+              <li>Garantir em <kbd>MODE</kbd> que <strong>STAT DIAGNOSTIC: ON</strong>.</li>
+              <li><kbd>STAT</kbd> $\rightarrow$ <strong>CALC</strong> $\rightarrow$ <kbd>4: LinReg(ax+b)</kbd>.</li>
+              <li>Confirmar <strong>L1</strong> e <strong>L2</strong> $\rightarrow$ <strong>Calculate</strong> $\rightarrow$ ler <strong>r</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #f43f5e;">
+            <div class="mini-calc-head" style="color:#fda4af;"><span>TI-Nspire CX</span></div>
+            <ul class="step-list">
+              <li>Na folha de cálculo: <kbd>MENU</kbd> $\rightarrow$ <kbd>4: Estatística</kbd> $\rightarrow$ <kbd>1: Cálculos estatísticos</kbd> $\rightarrow$ <kbd class="k-rose">3: Regressão linear (mx+b)</kbd>.</li>
+              <li>Escolher listas <strong>x</strong> e <strong>y</strong> $\rightarrow$ ler <strong>r</strong> na tabela gerada.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #fb923c;">
+            <div class="mini-calc-head" style="color:#fdba74;"><span>NumWorks</span></div>
+            <ul class="step-list">
+              <li>No separador <strong>Gráfico</strong>, premir <kbd class="k-orange">OK</kbd> (ou ir ao separador <strong>Estat</strong>).</li>
+              <li>Ler diretamente a linha <strong>r</strong> na lista de resultados.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Interpretação Geométrica do Coeficiente r (Pág. 79 do Manual) -->
+        <div class="r-scale-card">
+          <h3>Interpretação Geométrica de r (Manual, pág. 79)</h3>
+          <svg width="100%" height="78" viewBox="0 0 800 78" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="gradR" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#f43f5e"/>
+                <stop offset="25%" stop-color="#fb923c"/>
+                <stop offset="50%" stop-color="#64748b"/>
+                <stop offset="75%" stop-color="#38bdf8"/>
+                <stop offset="100%" stop-color="#10b981"/>
+              </linearGradient>
+            </defs>
+            <rect x="30" y="24" width="740" height="14" rx="7" fill="url(#gradR)"/>
+            <!-- Marcas -->
+            <line x1="30" y1="16" x2="30" y2="46" stroke="#fff" stroke-width="2"/>
+            <text x="20" y="64" fill="#fda4af" font-family="monospace" font-size="13" font-weight="bold">-1</text>
+
+            <line x1="215" y1="18" x2="215" y2="44" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="198" y="64" fill="#fdba74" font-family="monospace" font-size="13" font-weight="bold">-0,5</text>
+
+            <line x1="400" y1="16" x2="400" y2="46" stroke="#fff" stroke-width="2"/>
+            <text x="395" y="64" fill="#e2e8f0" font-family="monospace" font-size="13" font-weight="bold">0</text>
+
+            <line x1="585" y1="18" x2="585" y2="44" stroke="#cbd5e1" stroke-width="1.5"/>
+            <text x="572" y="64" fill="#7dd3fc" font-family="monospace" font-size="13" font-weight="bold">0,5</text>
+
+            <line x1="770" y1="16" x2="770" y2="46" stroke="#fff" stroke-width="2"/>
+            <text x="765" y="64" fill="#6ee7b7" font-family="monospace" font-size="13" font-weight="bold">1</text>
+          </svg>
+
+          <div class="r-legend-grid">
+            <div class="r-item" style="border-left:3px solid #10b981;">
+              <strong style="color:#6ee7b7;">r = 1 ou r = −1</strong>
+              Correlação linear <strong>perfeita</strong> (positiva ou negativa): todos os pontos estão exatamente sobre a reta.
+            </div>
+            <div class="r-item" style="border-left:3px solid #38bdf8;">
+              <strong style="color:#7dd3fc;">0,5 &lt; |r| &lt; 1</strong>
+              Correlação linear <strong>forte</strong>: os pontos agrupam-se bem perto da reta de regressão.
+            </div>
+            <div class="r-item" style="border-left:3px solid #fb923c;">
+              <strong style="color:#fdba74;">0 &lt; |r| ≤ 0,5</strong>
+              Correlação linear <strong>fraca</strong>: a nuvem de pontos está bastante dispersa.
+            </div>
+            <div class="r-item" style="border-left:3px solid #94a3b8;">
+              <strong style="color:#e2e8f0;">r = 0</strong>
+              Correlação linear <strong>nula</strong> (não existe associação <em>linear</em>, embora possa haver relação curva, ex.: $y=x^2$).
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- -------------------------------------------------------------------
+           TAREFA 3: RETA DE REGRESSÃO E ESTIMATIVAS
+           ------------------------------------------------------------------- -->
+      <section id="panel-regressao" class="section-card hidden">
+        <div class="calc-banner">
+          <div>
+            <span class="tag-pill" style="background:var(--accent-emerald-bg); color:#6ee7b7; border:1px solid #10b981;">Comparação Rápida • Passo 3</span>
+            <h2>Reta de Regressão (y = ax + b) e Previsões</h2>
+          </div>
+          <span style="font-size:0.84rem; color:#94a3b8;">Passa sempre pelo centro de gravidade <strong>(x̄, ȳ)</strong>.</span>
+        </div>
+
+        <div class="compare-grid">
+          <div class="mini-calc-card" style="border-top:3px solid #06b6d4;">
+            <div class="mini-calc-head" style="color:#67e8f9;"><span>CASIO fx-CG50</span></div>
+            <ul class="step-list">
+              <li>No ecrã <strong>LinearReg(ax+b)</strong>, ler <strong>a</strong> e <strong>b</strong> para escrever <strong>y = ax + b</strong>.</li>
+              <li>Premir <kbd class="k-blue">DRAW</kbd> (<kbd>F6</kbd>) para traçar a reta no gráfico.</li>
+              <li><strong>Estimativa:</strong> <kbd>SHIFT</kbd>+<kbd>F5</kbd> (<strong>G-Solv</strong>) $\rightarrow$ <strong>Y-CAL</strong> e digitar <strong>x</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #f59e0b;">
+            <div class="mini-calc-head" style="color:#fcd34d;"><span>TI-84 Plus C</span></div>
+            <ul class="step-list">
+              <li>Em <strong>LinReg(ax+b)</strong>, colocar <strong>Store RegEQ: Y1</strong> (<kbd>VARS</kbd> $\rightarrow$ <strong>Y-VARS</strong> $\rightarrow$ <strong>Function</strong> $\rightarrow$ <strong>Y1</strong>).</li>
+              <li>Premir <strong>Calculate</strong> e depois <kbd>GRAPH</kbd> para ver a reta.</li>
+              <li><strong>Estimativa:</strong> <kbd class="k-blue">2nd</kbd>+<kbd>TRACE</kbd> $\rightarrow$ <kbd>1: value</kbd> e digitar <strong>x</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #f43f5e;">
+            <div class="mini-calc-head" style="color:#fda4af;"><span>TI-Nspire CX</span></div>
+            <ul class="step-list">
+              <li>Na página <strong>Dados e Estatística</strong>: <kbd>MENU</kbd> $\rightarrow$ <kbd>4: Analisar</kbd> $\rightarrow$ <kbd>6: Regressão</kbd> $\rightarrow$ <kbd class="k-rose">1: Mostrar linear (mx+b)</kbd>.</li>
+              <li>A reta e a equação surgem logo no ecrã.</li>
+            </ul>
+          </div>
+
+          <div class="mini-calc-card" style="border-top:3px solid #fb923c;">
+            <div class="mini-calc-head" style="color:#fdba74;"><span>NumWorks</span></div>
+            <ul class="step-list">
+              <li>No separador <strong>Gráfico</strong>, a reta aparece logo desenhada.</li>
+              <li>Premir <kbd class="k-orange">OK</kbd> para ler <strong>y = ax + b</strong> e usar <strong>Previsão dado X</strong> ou <strong>Previsão dado Y</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <footer>
+      Recurso Pedagógico • Matemática – 10.º Ano Profissional (Módulo P2: Estatística) • Funciona 100% offline
+    </footer>
+  </div>
+
+  <!-- =======================================================================
+       LÓGICA DE NAVEGAÇÃO ENTRE MODOS E SEPARADORES
+       ======================================================================= -->
+  <script>
+    let currentMode = 'calc';
+    let currentCalc = 'casio';
+    let currentTask = 'dispersao';
+
+    function setMode(mode) {
+      currentMode = mode;
+
+      document.getElementById('btn-mode-calc').classList.toggle('active', mode === 'calc');
+      document.getElementById('btn-mode-task').classList.toggle('active', mode === 'task');
+
+      document.getElementById('tabs-calc').classList.toggle('hidden', mode !== 'calc');
+      document.getElementById('view-calc').classList.toggle('hidden', mode !== 'calc');
+
+      document.getElementById('tabs-task').classList.toggle('hidden', mode !== 'task');
+      document.getElementById('view-task').classList.toggle('hidden', mode !== 'task');
+    }
+
+    function openCalcTab(calcId) {
+      currentCalc = calcId;
+      const calcs = ['casio', 'ti84', 'nspire', 'numworks'];
+
+      calcs.forEach(id => {
+        const panel = document.getElementById('panel-' + id);
+        const tab = document.getElementById('tab-' + id);
+        panel.classList.toggle('hidden', id !== calcId);
+
+        tab.className = 'tab-btn';
+        if (id === calcId) {
+          tab.classList.add('active-' + id);
+        }
+      });
+    }
+
+    function openTaskTab(taskId) {
+      currentTask = taskId;
+      const tasks = ['dispersao', 'correlacao', 'regressao'];
+
+      tasks.forEach(id => {
+        const panel = document.getElementById('panel-' + id);
+        const tab = document.getElementById('tab-' + id);
+        panel.classList.toggle('hidden', id !== taskId);
+
+        tab.className = 'tab-btn';
+        if (id === taskId) {
+          tab.classList.add('active-task');
+        }
+      });
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Medidas Estatísticas - Avaliação Interativa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <!-- ECRÃ DE ENCERRAMENTO (QUANDO O TEMPO TERMINA OU APÓS SUBMISSÃO) -->
+  <div id="ecra-terminado" class="hidden fixed inset-0 z-50 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-dark max-w-md w-full p-8 rounded-2xl border-t-4 border-t-[#ff6b57] text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/40 text-[#00e5ff] flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 id="titulo-encerramento" class="text-xl font-extrabold text-white">Avaliação Terminada</h2>
+      <p id="mensagem-encerramento" class="text-xs text-slate-300 leading-relaxed">
+        O teu ficheiro <strong>.json</strong> foi descarregado automaticamente para o teu computador. Envia esse ficheiro ao professor e já podes fechar esta janela.
+      </p>
+      <div class="pt-2">
+        <button onclick="descarregarResumoJSON(true)" class="w-full bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Descarregar novamente (.json)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="conteudo-principal" class="max-w-4xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída desta página/separador. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+
+    <!-- INDICAÇÃO INICIAL OBRIGATÓRIA -->
+    <div class="bg-[#00e5ff]/10 border border-[#00e5ff]/40 p-4 rounded-2xl text-xs flex items-start gap-3 shadow-lg">
+      <i data-lucide="info" class="w-5 h-5 text-[#00e5ff] shrink-0 mt-0.5"></i>
+      <div class="space-y-1 text-slate-200">
+        <p class="font-bold text-[#00e5ff] uppercase tracking-wider text-[11px]">Instruções Importantes:</p>
+        <p>
+          1. Escreve o teu <strong>nome</strong> no campo abaixo antes de começares.<br>
+          2. Tens <strong>5 minutos</strong> para responder às perguntas. Depois de responderes, clica em <strong>"Submeter / Guardar (.json)"</strong> para descarregar o ficheiro e <strong>envia-o ao professor</strong>.<br>
+          3. Se o tempo terminar, o programa descarrega o ficheiro automaticamente e encerra a atividade.
+        </p>
+      </div>
+    </div>
+    
+    <!-- CABEÇALHO COM TEMPORIZADOR, NOME E EXPORTAÇÃO -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — Estatística</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da tela: 0
+          </span>
+          <span id="badge-tempo" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-[#00e5ff] border border-[#00e5ff]/40 flex items-center gap-1">
+            ⏱ 05:00
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="bar-chart-2" class="text-[#ff6b57]"></i> Medidas Estatísticas
+        </h1>
+        <p class="text-xs text-slate-400">Medidas de Localização e Medidas de Dispersão</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Escreve o teu nome..." class="w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button id="btn-submeter" onclick="submeterManualmente()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Submeter / Guardar (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- TEXTO INTRODUTÓRIO DA SECÇÃO -->
+    <section class="card-dark p-6 rounded-2xl space-y-4">
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-[#26334d] space-y-1.5">
+        <h2 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-[#00e5ff]"></i> Verdadeiro e falso?
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Recorda que as medidas estatísticas servem para resumir um conjunto de dados, e assim, ajuda-nos a compreendê-los, nomeadamente, permite responder a perguntas <em>"por ordem andam os dados"</em> e <em>"quão dispersos são"</em>.
+        </p>
+      </div>
+
+      <!-- CONTAINER DAS QUESTÕES -->
+      <div id="container-questoes" class="space-y-4">
+        <!-- Gerado dinamicamente pelo JavaScript -->
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const TEMPO_LIMITE_SEGUNDOS = 5 * 60; // 5 minutos = 300 segundos
+    let avaliacaoEncerrada = false;
+    let intervaloTimer = null;
+
+    // Estrutura interna de dados do aluno
+    const estadoAluno = {
+      nome_aluno: "",
+      titulo_formulario: "Medidas Estatísticas - Localização e Dispersão",
+      data_submissao: "",
+      motivo_encerramento: "Submissão manual pelo aluno",
+      monitorizacao: {
+        total_saidas_tela: 0,
+        registo_saidas: []
+      },
+      respostas_selecionadas: {}
+    };
+
+    // =================================================================
+    // TEMPORIZADOR DE 5 MINUTOS E ENCERRAMENTO AUTOMÁTICO
+    // =================================================================
+    function iniciarTemporizador() {
+      let horaInicio = localStorage.getItem('inicio_timer_medidas_est');
+      if (!horaInicio) {
+        horaInicio = Date.now().toString();
+        localStorage.setItem('inicio_timer_medidas_est', horaInicio);
+      }
+
+      const inicioMs = parseInt(horaInicio, 10);
+
+      function atualizarRelogio() {
+        if (avaliacaoEncerrada) return;
+
+        const decorridosSeg = Math.floor((Date.now() - inicioMs) / 1000);
+        const restantesSeg = Math.max(0, TEMPO_LIMITE_SEGUNDOS - decorridosSeg);
+
+        const min = String(Math.floor(restantesSeg / 60)).padStart(2, '0');
+        const seg = String(restantesSeg % 60).padStart(2, '0');
+
+        const badgeTempo = document.getElementById('badge-tempo');
+        if (badgeTempo) {
+          badgeTempo.innerText = `⏱ ${min}:${seg}`;
+          if (restantesSeg <= 60) {
+            badgeTempo.className = "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-600 animate-pulse flex items-center gap-1";
+          }
+        }
+
+        if (restantesSeg === 0) {
+          clearInterval(intervaloTimer);
+          encerrarPorTempoEsgotado();
+        }
+      }
+
+      atualizarRelogio();
+      intervaloTimer = setInterval(atualizarRelogio, 1000);
+    }
+
+    function encerrarPorTempoEsgotado() {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.motivo_encerramento = "Tempo limite de 5 minutos esgotado (descarregamento automático)";
+      descarregarResumoJSON(true);
+      bloquearEFecharAplicacao(
+        "Tempo Esgotado (05:00)",
+        "Os 5 minutos terminaram. O teu ficheiro <strong>.json</strong> foi descarregado automaticamente. Envia esse ficheiro ao professor."
+      );
+    }
+
+    function submeterManualmente() {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      if (!nomeInput) {
+        alert("Por favor, escreve o teu nome no cabeçalho antes de submeter.");
+        document.getElementById('nome-aluno-header').focus();
+        return;
+      }
+
+      estadoAluno.motivo_encerramento = "Submissão manual pelo aluno";
+      descarregarResumoJSON(false);
+      bloquearEFecharAplicacao(
+        "Respostas Guardadas com Sucesso!",
+        "O teu ficheiro <strong>.json</strong> foi descarregado. Não te esqueças de <strong>enviar esse ficheiro ao professor</strong>."
+      );
+    }
+
+    function bloquearEFecharAplicacao(titulo, mensagem) {
+      avaliacaoEncerrada = true;
+      clearInterval(intervaloTimer);
+
+      // Desativa todos os inputs e botões da prova
+      document.querySelectorAll('#conteudo-principal input, #conteudo-principal button').forEach(el => {
+        el.disabled = true;
+      });
+
+      document.getElementById('titulo-encerramento').innerText = titulo;
+      document.getElementById('mensagem-encerramento').innerHTML = mensagem;
+      document.getElementById('ecra-terminado').classList.remove('hidden');
+      lucide.createIcons();
+
+      // Tenta fechar o separador/janela após o download automático (funciona se aberta via script/popup)
+      setTimeout(() => {
+        try { window.close(); } catch (e) {}
+      }, 1500);
+    }
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA DA TELA / MUDANÇA DE JANELA
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaTela(motivo) {
+      if (avaliacaoEncerrada) return;
+      const agora = Date.now();
+      if (agora - ultimoRegistoSaida < 800) return;
+      ultimoRegistoSaida = agora;
+
+      estadoAluno.monitorizacao.total_saidas_tela += 1;
+      estadoAluno.monitorizacao.registo_saidas.push({
+        saida_numero: estadoAluno.monitorizacao.total_saidas_tela,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem('mon_medidas_est', JSON.stringify(estadoAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = estadoAluno.monitorizacao.total_saidas_tela;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da tela: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaTela("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      registarSaidaTela("Perda de foco da janela (abertura de outra janela/app)");
+    });
+
+    // =================================================================
+    // QUESTÕES DO FORMULÁRIO (Avaliação silenciosa)
+    // =================================================================
+    function gerarHash(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const Questoes = [
+      {
+        id: "q1",
+        numero: 1,
+        enunciado: "Para que servem as medidas estatísticas?",
+        detalhe: "",
+        opcoes: [
+          "Para organizar os dados por ordem alfabética.",
+          "Para resumir um conjunto de dados e ajudar a responder a perguntas sobre eles.",
+          "Para aumentar o número de dados.",
+          "Para eliminar valores diferentes."
+        ],
+        chaveValidacao: gerarHash("q1_1")
+      },
+      {
+        id: "q2",
+        numero: 2,
+        enunciado: "Qual é a principal diferença entre medidas de localização e medidas de dispersão?",
+        detalhe: "",
+        opcoes: [
+          "As medidas de localização identificam valores representativos e as de dispersão mostram o quanto os dados estão dispersos.",
+          "Ambas medem apenas a média.",
+          "As medidas de dispersão identificam o centro dos dados.",
+          "As medidas de localização identificam quão dispersos estão os dados."
+        ],
+        chaveValidacao: gerarHash("q2_0")
+      },
+      {
+        id: "q3",
+        numero: 3,
+        enunciado: "Dois alunos obtiveram a mesma média (12 valores) em cinco testes. No entanto, as suas classificações foram diferentes:",
+        detalhe: "Aluno A: 10, 11, 12, 13, 14\nAluno B: 6, 9, 12, 15, 18\n\nSeleciona a opção correta.",
+        opcoes: [
+          "Os alunos tiveram médias diferentes.",
+          "As notas dos dois alunos são igualmente dispersas.",
+          "Os alunos tiveram médias diferentes, mas sensivelmente a mesma dispersão.",
+          "Ambos os alunos tiveram a mesma média, mas o aluno A foi mais consistente (menor dispersão)."
+        ],
+        chaveValidacao: gerarHash("q3_3")
+      }
+    ];
+
+    function renderizarQuestoes() {
+      const container = document.getElementById('container-questoes');
+      container.innerHTML = Questoes.map((q) => `
+        <div class="bg-slate-900/90 p-5 rounded-xl border border-[#26334d] space-y-3">
+          <div class="space-y-2">
+            <p class="font-bold text-white text-sm">
+              <span class="text-[#ff6b57] mr-1">${q.numero}.</span> ${q.enunciado} <span class="text-rose-500">*</span>
+            </p>
+            ${q.detalhe ? `<pre class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs text-slate-300 font-sans whitespace-pre-line">${q.detalhe}</pre>` : ''}
+          </div>
+          
+          <div class="space-y-2 pt-1">
+            ${q.opcoes.map((opcao, idx) => `
+              <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-[#00e5ff]/50 cursor-pointer transition text-xs text-slate-200">
+                <input type="radio" id="${q.id}_opt_${idx}" name="${q.id}" value="${idx}" onchange="guardarResposta('${q.id}', ${idx})" class="mt-0.5 accent-[#00e5ff]">
+                <span>${opcao}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function guardarNomeAluno(nome) {
+      estadoAluno.nome_aluno = nome;
+      localStorage.setItem('nome_medidas_est', nome);
+    }
+
+    function guardarResposta(questaoId, indiceOpcao) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.respostas_selecionadas[questaoId] = indiceOpcao;
+      localStorage.setItem('resp_medidas_est', JSON.stringify(estadoAluno.respostas_selecionadas));
+    }
+
+    // =================================================================
+    // EXPORTAÇÃO DO RELATÓRIO .JSON (Sem mostrar resultados ao aluno)
+    // =================================================================
+    function descarregarResumoJSON(automatico = false) {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      const nomeFinal = nomeInput || "Sem_Nome";
+
+      let certas = 0;
+      let erradas = 0;
+      let naoRespondidas = 0;
+      const detalheRespostas = [];
+
+      Questoes.forEach((q) => {
+        const escolhidaIdx = estadoAluno.respostas_selecionadas[q.id];
+        if (escolhidaIdx === undefined || escolhidaIdx === null) {
+          naoRespondidas++;
+          detalheRespostas.push({
+            pergunta: `${q.numero}. ${q.enunciado}`,
+            resposta_aluno: "Sem resposta",
+            estado: "Não respondida"
+          });
+        } else {
+          const acertou = gerarHash(`${q.id}_${escolhidaIdx}`) === q.chaveValidacao;
+          if (acertou) certas++;
+          else erradas++;
+
+          detalheRespostas.push({
+            pergunta: `${q.numero}. ${q.enunciado}`,
+            resposta_aluno: q.opcoes[escolhidaIdx],
+            estado: acertou ? "Correta" : "Incorreta"
+          });
+        }
+      });
+
+      const relatorioFinal = {
+        nome_aluno: nomeFinal,
+        data_submissao: new Date().toISOString(),
+        motivo_encerramento: estadoAluno.motivo_encerramento,
+        resumo_avaliacao: {
+          total_perguntas: Questoes.length,
+          acertou: certas,
+          errou: erradas,
+          nao_respondidas: naoRespondidas
+        },
+        monitorizacao_tela: {
+          total_saidas_tela: estadoAluno.monitorizacao.total_saidas_tela,
+          registo_saidas: estadoAluno.monitorizacao.registo_saidas
+        },
+        detalhe_respostas: detalheRespostas
+      };
+
+      const jsonStr = JSON.stringify(relatorioFinal, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const nomeFicheiro = `respostas_medidas_estatisticas_${nomeFinal.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização
+    window.onload = function() {
+      renderizarQuestoes();
+
+      const nomeGuardado = localStorage.getItem('nome_medidas_est');
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        estadoAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem('mon_medidas_est');
+      if (monGuardada) {
+        estadoAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+      }
+
+      const respGuardadas = localStorage.getItem('resp_medidas_est');
+      if (respGuardadas) {
+        estadoAluno.respostas_selecionadas = JSON.parse(respGuardadas);
+        Object.entries(estadoAluno.respostas_selecionadas).forEach(([qId, idx]) => {
+          const radio = document.getElementById(`${qId}_opt_${idx}`);
+          if (radio) radio.checked = true;
+        });
+      }
+
+      lucide.createIcons();
+      iniciarTemporizador();
+    };
+  </script>
+</body>
+</html>

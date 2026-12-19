@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mediana - Avaliação Interativa</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { background-color: #0b1120; color: #cbd5e1; font-family: system-ui, -apple-system, sans-serif; }
+    .card-dark { background-color: #162032; border: 1px solid #26334d; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 pb-16">
+
+  <!-- ECRÃ DE ENCERRAMENTO (QUANDO O TEMPO TERMINA OU APÓS SUBMISSÃO) -->
+  <div id="ecra-terminado" class="hidden fixed inset-0 z-50 bg-[#0b1120]/95 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="card-dark max-w-md w-full p-8 rounded-2xl border-t-4 border-t-[#ff6b57] text-center space-y-4 shadow-2xl">
+      <div class="w-14 h-14 rounded-full bg-[#00e5ff]/10 border border-[#00e5ff]/40 text-[#00e5ff] flex items-center justify-center mx-auto">
+        <i data-lucide="lock" class="w-7 h-7"></i>
+      </div>
+      <h2 id="titulo-encerramento" class="text-xl font-extrabold text-white">Avaliação Terminada</h2>
+      <p id="mensagem-encerramento" class="text-xs text-slate-300 leading-relaxed">
+        Esta avaliação já foi submetida e encontra-se bloqueada. Envia o teu ficheiro <strong>.json</strong> ao professor.
+      </p>
+      <div class="pt-2">
+        <button onclick="descarregarResumoJSON(true)" class="w-full bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Descarregar novamente (.json)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="conteudo-principal" class="max-w-4xl mx-auto space-y-6">
+
+    <!-- BANNER DE ALERTA DE SAÍDA DE FOCO -->
+    <div id="alerta-foco" class="hidden bg-rose-950/90 border border-rose-500 text-rose-200 px-4 py-3 rounded-xl text-xs flex items-center justify-between shadow-lg">
+      <div class="flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span><strong>Atenção:</strong> Foi detetada uma saída ou fecho desta página. Esta ação ficou registada no relatório de entrega.</span>
+      </div>
+      <button onclick="document.getElementById('alerta-foco').classList.add('hidden')" class="text-rose-300 hover:text-white font-bold ml-4">✕</button>
+    </div>
+
+    <!-- INDICAÇÃO INICIAL OBRIGATÓRIA -->
+    <div class="bg-[#00e5ff]/10 border border-[#00e5ff]/40 p-4 rounded-2xl text-xs flex items-start gap-3 shadow-lg">
+      <i data-lucide="info" class="w-5 h-5 text-[#00e5ff] shrink-0 mt-0.5"></i>
+      <div class="space-y-1 text-slate-200">
+        <p class="font-bold text-[#00e5ff] uppercase tracking-wider text-[11px]">Instruções Importantes:</p>
+        <p>
+          1. Escreve o teu <strong>nome</strong> no campo abaixo antes de começares.<br>
+          2. Tens <strong>10 minutos</strong> para responder às 12 perguntas. Ao clicares em <strong>"Submeter / Guardar (.json)"</strong>, a prova fica <strong>bloqueada definitivamente</strong> e descarrega o ficheiro para enviares ao professor.<br>
+          3. Mudar de separador, minimizar ou fechar a janela fica registado como saída de tela.
+        </p>
+      </div>
+    </div>
+    
+    <!-- CABEÇALHO COM TEMPORIZADOR, NOME E EXPORTAÇÃO -->
+    <header class="card-dark p-6 rounded-2xl border-l-4 border-l-[#ff6b57] flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 shadow-xl">
+      <div class="space-y-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#00e5ff]">Matemática — Estatística</span>
+          <span id="badge-saidas" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800">
+            Saídas da tela: 0
+          </span>
+          <span id="badge-tempo" class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 text-[#00e5ff] border border-[#00e5ff]/40 flex items-center gap-1">
+            ⏱ 10:00
+          </span>
+        </div>
+        <h1 class="text-2xl font-extrabold text-white flex items-center gap-2 mt-1">
+          <i data-lucide="align-center" class="text-[#ff6b57]"></i> Mediana (Me ou x̃)
+        </h1>
+        <p class="text-xs text-slate-400">Conceito, Dados Simples, Tabelas de Frequências e Classe Mediana</p>
+      </div>
+
+      <!-- CAMPO DE NOME DO ALUNO + BOTÃO DE DOWNLOAD -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+        <div class="bg-slate-950 p-2.5 rounded-xl border border-slate-700 space-y-1">
+          <label class="block text-[10px] uppercase font-bold text-[#00e5ff]">Nome do Aluno:</label>
+          <input type="text" id="nome-aluno-header" onchange="guardarNomeAluno(this.value)" placeholder="Escreve o teu nome..." class="w-full sm:w-52 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-[#00e5ff]">
+        </div>
+        <button id="btn-submeter" onclick="submeterManualmente()" class="bg-[#00e5ff]/10 hover:bg-[#00e5ff]/20 text-[#00e5ff] border border-[#00e5ff]/40 px-4 py-2.5 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i data-lucide="download" class="w-4 h-4"></i> Submeter / Guardar (.json)
+        </button>
+      </div>
+    </header>
+
+    <!-- RESUMO RÁPIDO INICIAL -->
+    <div class="card-dark p-5 rounded-2xl">
+      <div class="bg-slate-900/90 p-4 rounded-xl border border-[#26334d] space-y-1.5">
+        <h2 class="text-sm font-bold text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-[#00e5ff]"></i> Ideia-Chave da Mediana
+        </h2>
+        <p class="text-xs text-slate-300 leading-relaxed">
+          A <strong>mediana</strong> é o valor que divide um conjunto de dados <strong>ordenados</strong> exatamente ao meio: pelo menos <strong>50%</strong> dos dados são menores ou iguais a ela e pelo menos <strong>50%</strong> são maiores ou iguais.
+        </p>
+      </div>
+    </div>
+
+    <!-- CONTAINER DOS TÓPICOS E QUESTÕES -->
+    <div id="container-topicos" class="space-y-6">
+      <!-- Gerado dinamicamente pelo JavaScript -->
+    </div>
+
+    <!-- BOTÃO DE SUBMISSÃO NO FINAL DA PÁGINA -->
+    <div class="flex justify-end pt-2">
+      <button onclick="submeterManualmente()" class="w-full sm:w-auto bg-[#ff6b57] hover:bg-[#ff6b57]/90 text-slate-950 px-6 py-3 rounded-xl text-xs font-extrabold transition flex items-center justify-center gap-2 shadow-lg">
+        <i data-lucide="check-circle" class="w-4 h-4"></i> Terminar e Guardar Respostas (.json)
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    const TEMPO_LIMITE_SEGUNDOS = 10 * 60; // 10 minutos = 600 segundos
+    const STORAGE_PREFIX = 'mediana_quiz_v2';
+    let avaliacaoEncerrada = false;
+    let intervaloTimer = null;
+
+    // Estrutura interna de dados do aluno
+    const estadoAluno = {
+      nome_aluno: "",
+      titulo_formulario: "Mediana - Conceito, Frequências e Classe Mediana",
+      data_submissao: "",
+      motivo_encerramento: "Submissão manual pelo aluno",
+      monitorizacao: {
+        total_saidas_tela: 0,
+        registo_saidas: []
+      },
+      respostas_selecionadas: {}
+    };
+
+    // =================================================================
+    // TEMPORIZADOR DE 10 MINUTOS E ENCERRAMENTO DEFINITIVO
+    // =================================================================
+    function iniciarTemporizador() {
+      let horaInicio = localStorage.getItem(`${STORAGE_PREFIX}_inicio_timer`);
+      if (!horaInicio) {
+        horaInicio = Date.now().toString();
+        localStorage.setItem(`${STORAGE_PREFIX}_inicio_timer`, horaInicio);
+      }
+
+      const inicioMs = parseInt(horaInicio, 10);
+
+      function atualizarRelogio() {
+        if (avaliacaoEncerrada) return;
+
+        const decorridosSeg = Math.floor((Date.now() - inicioMs) / 1000);
+        const restantesSeg = Math.max(0, TEMPO_LIMITE_SEGUNDOS - decorridosSeg);
+
+        const min = String(Math.floor(restantesSeg / 60)).padStart(2, '0');
+        const seg = String(restantesSeg % 60).padStart(2, '0');
+
+        const badgeTempo = document.getElementById('badge-tempo');
+        if (badgeTempo) {
+          badgeTempo.innerText = `⏱ ${min}:${seg}`;
+          if (restantesSeg <= 90) {
+            badgeTempo.className = "text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-600 animate-pulse flex items-center gap-1";
+          }
+        }
+
+        if (restantesSeg === 0) {
+          clearInterval(intervaloTimer);
+          encerrarPorTempoEsgotado();
+        }
+      }
+
+      atualizarRelogio();
+      intervaloTimer = setInterval(atualizarRelogio, 1000);
+    }
+
+    function encerrarPorTempoEsgotado() {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.motivo_encerramento = "Tempo limite de 10 minutos esgotado (descarregamento automático)";
+      estadoAluno.data_submissao = new Date().toISOString();
+      descarregarResumoJSON(true);
+      bloquearDefinitivamente(
+        "Tempo Esgotado (10:00)",
+        "Os 10 minutos terminaram. O teu ficheiro <strong>.json</strong> foi descarregado automaticamente. Envia esse ficheiro ao professor."
+      );
+    }
+
+    function submeterManualmente() {
+      if (avaliacaoEncerrada) return;
+
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      if (!nomeInput) {
+        alert("Por favor, escreve o teu nome no cabeçalho antes de submeter.");
+        document.getElementById('nome-aluno-header').focus();
+        return;
+      }
+
+      const confirmar = confirm("Tens a certeza que queres terminar e submeter? Depois de submeteres não poderás voltar a alterar as respostas.");
+      if (!confirmar) return;
+
+      estadoAluno.motivo_encerramento = "Submissão manual pelo aluno";
+      estadoAluno.data_submissao = new Date().toISOString();
+      descarregarResumoJSON(false);
+      bloquearDefinitivamente(
+        "Avaliação Submetida e Bloqueada",
+        "O teu ficheiro <strong>.json</strong> foi descarregado. Não te esqueças de <strong>enviar esse ficheiro ao professor</strong>. Já não é possível alterar respostas."
+      );
+    }
+
+    function bloquearDefinitivamente(titulo, mensagem) {
+      avaliacaoEncerrada = true;
+      clearInterval(intervaloTimer);
+
+      // Guarda estado permanente de bloqueio no navegador para impedir reabertura e edição
+      localStorage.setItem(`${STORAGE_PREFIX}_encerrada`, 'true');
+      localStorage.setItem(`${STORAGE_PREFIX}_motivo`, estadoAluno.motivo_encerramento);
+      if (!localStorage.getItem(`${STORAGE_PREFIX}_data_sub`)) {
+        localStorage.setItem(`${STORAGE_PREFIX}_data_sub`, estadoAluno.data_submissao || new Date().toISOString());
+      }
+
+      // Desativa todos os inputs e botões da prova
+      document.querySelectorAll('#conteudo-principal input, #conteudo-principal button').forEach(el => {
+        el.disabled = true;
+      });
+
+      document.getElementById('titulo-encerramento').innerText = titulo;
+      document.getElementById('mensagem-encerramento').innerHTML = mensagem;
+      document.getElementById('ecra-terminado').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    // =================================================================
+    // CAMADA DE PROTEÇÃO: DETEÇÃO DE SAÍDA, MINIMIZAR E FECHO DA JANELA
+    // =================================================================
+    let ultimoRegistoSaida = 0;
+
+    function registarSaidaTela(motivo, forcarSemDebounce = false) {
+      if (avaliacaoEncerrada) return;
+      const agora = Date.now();
+      if (!forcarSemDebounce && (agora - ultimoRegistoSaida < 800)) return;
+      ultimoRegistoSaida = agora;
+
+      estadoAluno.monitorizacao.total_saidas_tela += 1;
+      estadoAluno.monitorizacao.registo_saidas.push({
+        saida_numero: estadoAluno.monitorizacao.total_saidas_tela,
+        hora: new Date().toLocaleTimeString('pt-PT'),
+        motivo: motivo
+      });
+
+      localStorage.setItem(`${STORAGE_PREFIX}_mon`, JSON.stringify(estadoAluno.monitorizacao));
+      atualizarBadgeSaidas();
+
+      const alerta = document.getElementById('alerta-foco');
+      if (alerta) alerta.classList.remove('hidden');
+    }
+
+    function atualizarBadgeSaidas() {
+      const badge = document.getElementById('badge-saidas');
+      const total = estadoAluno.monitorizacao.total_saidas_tela;
+      if (!badge) return;
+
+      badge.innerText = `Saídas da tela: ${total}`;
+      if (total > 0) {
+        badge.className = "text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800";
+      }
+    }
+
+    // Deteta mudança de separador / minimização
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        registarSaidaTela("Mudança de separador ou janela minimizada");
+      }
+    });
+
+    // Deteta perda de foco (abrir outra janela/app por cima)
+    window.addEventListener("blur", () => {
+      registarSaidaTela("Perda de foco da janela (abertura de outra janela/app)");
+    });
+
+    // Deteta tentativa de fechar ou recarregar o separador/navegador
+    window.addEventListener("beforeunload", (e) => {
+      if (!avaliacaoEncerrada) {
+        registarSaidaTela("Fecho ou recarregamento da página/navegador", true);
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
+
+    // =================================================================
+    // QUESTÕES ORGANIZADAS POR TÓPICOS (Avaliação silenciosa)
+    // =================================================================
+    function gerarHash(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return (h >>> 0).toString(16);
+    }
+
+    const Topicos = [
+      {
+        id: "topico1",
+        titulo: "Tópico 1 — Conceito e Natureza dos Dados",
+        descricao: "Quando faz sentido calcular a mediana e se ela pertence ou não aos dados recolhidos.",
+        icone: "compass",
+        questoes: [
+          {
+            id: "q1",
+            numero: 1,
+            enunciado: "Em qual das seguintes situações NÃO faz sentido determinar a mediana?",
+            detalhe: "",
+            opcoes: [
+              "Na altura (em cm) dos alunos da turma de Programação.",
+              "Na marca de telemóvel preferida dos alunos (Samsung, Apple, Xiaomi).",
+              "No grau de satisfação com a cantina (Mau, Razoável, Bom, Muito Bom).",
+              "No número de portas USB de cada computador da sala."
+            ],
+            chaveValidacao: gerarHash("q1_1")
+          },
+          {
+            id: "q2",
+            numero: 2,
+            enunciado: "A mediana de um conjunto de dados numéricos é sempre um dos números que aparece na lista original?",
+            detalhe: "",
+            opcoes: [
+              "Sim, é sempre o número que está escrito no meio da lista desordenada.",
+              "Não, nunca faz parte dos dados recolhidos.",
+              "Depende: se o total de dados (n) for ímpar, é o elemento central da lista ordenada; se n for par, é a média dos dois centrais (podendo dar um valor que não está na lista).",
+              "Apenas faz parte da lista quando todos os números são diferentes."
+            ],
+            chaveValidacao: gerarHash("q2_2")
+          },
+          {
+            id: "q3",
+            numero: 3,
+            enunciado: "O que significa dizer que a mediana de notas de um teste foi 13 valores?",
+            detalhe: "",
+            opcoes: [
+              "Que a soma de todas as notas dividida pelo total de alunos deu 13.",
+              "Que 13 foi a nota que mais alunos tiraram.",
+              "Que pelo menos 50% da turma teve nota inferior ou igual a 13 e pelo menos 50% teve nota superior ou igual a 13.",
+              "Que a diferença entre a melhor e a pior nota é 13."
+            ],
+            chaveValidacao: gerarHash("q3_2")
+          }
+        ]
+      },
+      {
+        id: "topico2",
+        titulo: "Tópico 2 — Cálculo com Dados Simples (n Ímpar e n Par)",
+        descricao: "Passo 1 obrigatório: ordenar os dados por ordem crescente antes de procurar o meio.",
+        icone: "list-ordered",
+        questoes: [
+          {
+            id: "q4",
+            numero: 4,
+            enunciado: "Registou-se o tempo de resposta (ping, em ms) de 5 ligações à rede:",
+            detalhe: "Dados: 28 , 14 , 45 , 19 , 32\n\nQual é a mediana do ping?",
+            opcoes: [
+              "45 ms (porque está no meio da lista original).",
+              "28 ms (porque ordenando: 14, 19, 28, 32, 45, o 3.º valor é 28).",
+              "27,6 ms.",
+              "19 ms."
+            ],
+            chaveValidacao: gerarHash("q4_1")
+          },
+          {
+            id: "q5",
+            numero: 5,
+            enunciado: "Numa pequena empresa, 6 técnicos montaram o seguinte número de computadores numa semana:",
+            detalhe: "Dados já ordenados: 4 , 6 , 7 , 10 , 12 , 15\n\nQual é o valor da mediana?",
+            opcoes: [
+              "7 computadores.",
+              "10 computadores.",
+              "8,5 computadores (a média entre os dois valores centrais: 7 e 10).",
+              "9 computadores."
+            ],
+            chaveValidacao: gerarHash("q5_2")
+          },
+          {
+            id: "q6",
+            numero: 6,
+            enunciado: "Num campeonato de e-sports inscreveram-se 459 jogadores ordenados por escalão etário (Benjamim, Júnior, Pro). Qual é a posição (ordem) do jogador que marca a mediana?",
+            detalhe: "Nota: n = 459 (número ímpar). Usa a regra (n + 1) / 2.",
+            opcoes: [
+              "Posição 229.",
+              "Posição 230.",
+              "Posição 229,5.",
+              "Posição 459."
+            ],
+            chaveValidacao: gerarHash("q6_1")
+          }
+        ]
+      },
+      {
+        id: "topico3",
+        titulo: "Tópico 3 — Tabelas de Frequências e a Regra dos 50%",
+        descricao: "Como encontrar a mediana usando frequências absolutas, relativas e acumuladas (Ni e Fi).",
+        icone: "table",
+        questoes: [
+          {
+            id: "q7",
+            numero: 7,
+            enunciado: "Observa a tabela sobre o número de irmãos de 50 alunos (Exemplo do manual):",
+            detalhe: "• 1 irmão  →  25 alunos (50%)\n• 2 irmãos →  15 alunos (30%)\n• 3 irmãos →  10 alunos (20%)\nTotal: n = 50 alunos (100%)\n\nPorque é que a mediana NÃO é 1 irmão, apesar de 1 irmão atingir exatamente os 50%?",
+            opcoes: [
+              "Porque 50% não chega para ultrapassar a metade: como n = 50 é par, o 25.º aluno tem 1 irmão mas o 26.º já tem 2 irmãos, logo a mediana é (1 + 2) / 2 = 1,5.",
+              "Porque a mediana é sempre a categoria com menor percentagem.",
+              "Porque 1 irmão é uma variável qualitativa.",
+              "Porque a mediana nunca pode ser calculada em tabelas de frequências."
+            ],
+            chaveValidacao: gerarHash("q7_0")
+          },
+          {
+            id: "q8",
+            numero: 8,
+            enunciado: "Inquiriram-se 20 alunos sobre o número de ecrãs que têm em casa. Observa a tabela com a Frequência Relativa Acumulada (Fi):",
+            detalhe: "• 0 ecrãs → Fi = 10%\n• 1 ecrã  → Fi = 45%\n• 2 ecrãs → Fi = 80%\n• 3 ecrãs → Fi = 100%\n\nQual é a mediana do número de ecrãs?",
+            opcoes: [
+              "1 ecrã (porque 45% está perto de 50%).",
+              "2 ecrãs (porque é a primeira modalidade cuja frequência relativa acumulada ultrapassa os 50%, vindo de 45%).",
+              "1,5 ecrãs.",
+              "3 ecrãs (porque atinge os 100%)."
+            ],
+            chaveValidacao: gerarHash("q8_1")
+          },
+          {
+            id: "q9",
+            numero: 9,
+            enunciado: "Numa peixaria registou-se o número de sardinhas compradas por 29 clientes (n = 29, ímpar):",
+            detalhe: "• 0 sardinhas  → 4 clientes (Ni = 4)\n• 6 sardinhas  → 2 clientes (Ni = 6)\n• 10 sardinhas → 6 clientes (Ni = 12)\n• 12 sardinhas → 9 clientes (Ni = 21)\n• 20 sardinhas → 5 clientes (Ni = 26)\n• 25 sardinhas → 3 clientes (Ni = 29)\n\nQual é a mediana do número de sardinhas compradas?",
+            opcoes: [
+              "10 sardinhas (porque Ni = 12).",
+              "12 sardinhas (o dado central está na posição (29+1)/2 = 15, que já cai no grupo das 12 sardinhas).",
+              "9 sardinhas.",
+              "20 sardinhas."
+            ],
+            chaveValidacao: gerarHash("q9_1")
+          },
+          {
+            id: "q10",
+            numero: 10,
+            enunciado: "Numa tabela de frequências relativas acumuladas (Fi) de uma variável discreta, se uma modalidade tiver Fi = 50% exatos, o que acontece?",
+            detalhe: "",
+            opcoes: [
+              "Essa modalidade é automaticamente a mediana, sem precisar de ver a seguinte.",
+              "Não basta olhar só para ela: como 50% marca a fronteira exata entre a primeira e a segunda metade (n par), a mediana será a média entre essa modalidade e a modalidade seguinte.",
+              "Significa que não existe mediana nesse conjunto de dados.",
+              "Significa que todos os dados são iguais."
+            ],
+            chaveValidacao: gerarHash("q10_1")
+          }
+        ]
+      },
+      {
+        id: "topico4",
+        titulo: "Tópico 4 — Classe Mediana (Dados Contínuos Agrupados)",
+        descricao: "Quando os dados estão agrupados em intervalos [a, b[, identificamos o intervalo onde se encontra o centro (50%).",
+        icone: "bar-chart-2",
+        questoes: [
+          {
+            id: "q11",
+            numero: 11,
+            enunciado: "Observa a distribuição das alturas (em metros) dos 25 alunos da turma da Ana:",
+            detalhe: "• [1,45 ; 1,50[  →  Fi = 20%\n• [1,50 ; 1,55[  →  Fi = 32%\n• [1,55 ; 1,60[  →  Fi = 40%\n• [1,60 ; 1,65[  →  Fi = 60%\n• [1,65 ; 1,70[  →  Fi = 88%\n• [1,70 ; 1,75[  →  Fi = 100%\n\nQual é a classe mediana?",
+            opcoes: [
+              "[1,55 ; 1,60[ (porque tem 40% acumulado).",
+              "[1,60 ; 1,65[ (porque é a classe onde se ultrapassam os 50% acumulados, passando de 40% para 60%).",
+              "[1,65 ; 1,70[ (porque tem a maior frequência simples).",
+              "[1,70 ; 1,75[ (porque chega aos 100%)."
+            ],
+            chaveValidacao: gerarHash("q11_1")
+          },
+          {
+            id: "q12",
+            numero: 12,
+            enunciado: "Num concurso nacional foram atribuídos 18 prémios (n = 18), organizados pelas seguintes classes de valores em euros:",
+            detalhe: "• [1000, 1500[  →  8 prémios\n• [1500, 2000[  →  5 prémios\n• [2000, 2500[  →  4 prémios\n• [2500, 3000[  →  1 prémio\n\nQual é a classe mediana?",
+            opcoes: [
+              "[1000, 1500[ (tem 8 prémios).",
+              "[1500, 2000[ (os dados centrais de ordem 9 e 10 pertencem a esta classe, pois até aqui acumulam-se 8 + 5 = 13 prémios).",
+              "[2000, 2500[ (acumula 17 prémios).",
+              "1750 € exatos."
+            ],
+            chaveValidacao: gerarHash("q12_1")
+          }
+        ]
+      }
+    ];
+
+    function renderizarTopicosEQuestoes() {
+      const container = document.getElementById('container-topicos');
+      container.innerHTML = Topicos.map((topico) => `
+        <section class="card-dark p-6 rounded-2xl space-y-4">
+          <div class="border-b border-[#26334d] pb-3 space-y-1">
+            <h2 class="text-base font-extrabold text-white flex items-center gap-2">
+              <i data-lucide="${topico.icone}" class="w-4 h-4 text-[#ff6b57]"></i> ${topico.titulo}
+            </h2>
+            <p class="text-xs text-slate-400">${topico.descricao}</p>
+          </div>
+
+          <div class="space-y-4">
+            ${topico.questoes.map((q) => `
+              <div class="bg-slate-900/90 p-5 rounded-xl border border-[#26334d] space-y-3">
+                <div class="space-y-2">
+                  <p class="font-bold text-white text-sm">
+                    <span class="text-[#ff6b57] mr-1">${q.numero}.</span> ${q.enunciado} <span class="text-rose-500">*</span>
+                  </p>
+                  ${q.detalhe ? `<pre class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-xs text-slate-300 font-sans whitespace-pre-line leading-relaxed">${q.detalhe}</pre>` : ''}
+                </div>
+                
+                <div class="space-y-2 pt-1">
+                  ${q.opcoes.map((opcao, idx) => `
+                    <label class="flex items-start gap-3 p-2.5 rounded-lg bg-slate-950/60 border border-slate-800 hover:border-[#00e5ff]/50 cursor-pointer transition text-xs text-slate-200">
+                      <input type="radio" id="${q.id}_opt_${idx}" name="${q.id}" value="${idx}" onchange="guardarResposta('${q.id}', ${idx})" class="mt-0.5 accent-[#00e5ff]">
+                      <span>${opcao}</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    function guardarNomeAluno(nome) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.nome_aluno = nome;
+      localStorage.setItem(`${STORAGE_PREFIX}_nome`, nome);
+    }
+
+    function guardarResposta(questaoId, indiceOpcao) {
+      if (avaliacaoEncerrada) return;
+      estadoAluno.respostas_selecionadas[questaoId] = indiceOpcao;
+      localStorage.setItem(`${STORAGE_PREFIX}_resp`, JSON.stringify(estadoAluno.respostas_selecionadas));
+    }
+
+    // =================================================================
+    // EXPORTAÇÃO DO RELATÓRIO .JSON (Sem mostrar resultados ao aluno)
+    // =================================================================
+    function descarregarResumoJSON(automatico = false) {
+      const nomeInput = document.getElementById('nome-aluno-header').value.trim();
+      const nomeFinal = nomeInput || estadoAluno.nome_aluno || "Sem_Nome";
+
+      let totalPerguntas = 0;
+      let certas = 0;
+      let erradas = 0;
+      let naoRespondidas = 0;
+      const detalheRespostas = [];
+
+      Topicos.forEach((topico) => {
+        topico.questoes.forEach((q) => {
+          totalPerguntas++;
+          const escolhidaIdx = estadoAluno.respostas_selecionadas[q.id];
+          if (escolhidaIdx === undefined || escolhidaIdx === null) {
+            naoRespondidas++;
+            detalheRespostas.push({
+              topico: topico.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: "Sem resposta",
+              estado: "Não respondida"
+            });
+          } else {
+            const acertou = gerarHash(`${q.id}_${escolhidaIdx}`) === q.chaveValidacao;
+            if (acertou) certas++;
+            else erradas++;
+
+            detalheRespostas.push({
+              topico: topico.titulo,
+              pergunta: `${q.numero}. ${q.enunciado}`,
+              resposta_aluno: q.opcoes[escolhidaIdx],
+              estado: acertou ? "Correta" : "Incorreta"
+            });
+          }
+        });
+      });
+
+      const relatorioFinal = {
+        nome_aluno: nomeFinal,
+        titulo_ficha: estadoAluno.titulo_formulario,
+        data_submissao: estadoAluno.data_submissao || new Date().toISOString(),
+        motivo_encerramento: estadoAluno.motivo_encerramento,
+        resumo_avaliacao: {
+          total_perguntas: totalPerguntas,
+          acertou: certas,
+          errou: erradas,
+          nao_respondidas: naoRespondidas
+        },
+        monitorizacao_tela: {
+          total_saidas_tela: estadoAluno.monitorizacao.total_saidas_tela,
+          registo_saidas: estadoAluno.monitorizacao.registo_saidas
+        },
+        detalhe_respostas: detalheRespostas
+      };
+
+      const jsonStr = JSON.stringify(relatorioFinal, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+
+      const nomeFicheiro = `respostas_mediana_${nomeFinal.replace(/\s+/g, '_')}.json`;
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeFicheiro;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Inicialização
+    window.onload = function() {
+      renderizarTopicosEQuestoes();
+
+      const nomeGuardado = localStorage.getItem(`${STORAGE_PREFIX}_nome`);
+      if (nomeGuardado) {
+        document.getElementById('nome-aluno-header').value = nomeGuardado;
+        estadoAluno.nome_aluno = nomeGuardado;
+      }
+
+      const monGuardada = localStorage.getItem(`${STORAGE_PREFIX}_mon`);
+      if (monGuardada) {
+        estadoAluno.monitorizacao = JSON.parse(monGuardada);
+        atualizarBadgeSaidas();
+        if (estadoAluno.monitorizacao.total_saidas_tela > 0) {
+          document.getElementById('alerta-foco').classList.remove('hidden');
+        }
+      }
+
+      const respGuardadas = localStorage.getItem(`${STORAGE_PREFIX}_resp`);
+      if (respGuardadas) {
+        estadoAluno.respostas_selecionadas = JSON.parse(respGuardadas);
+        Object.entries(estadoAluno.respostas_selecionadas).forEach(([qId, idx]) => {
+          const radio = document.getElementById(`${qId}_opt_${idx}`);
+          if (radio) radio.checked = true;
+        });
+      }
+
+      // Verifica se a prova já tinha sido submetida/encerrada anteriormente
+      const jaEncerrada = localStorage.getItem(`${STORAGE_PREFIX}_encerrada`);
+      if (jaEncerrada === 'true') {
+        estadoAluno.motivo_encerramento = localStorage.getItem(`${STORAGE_PREFIX}_motivo`) || "Avaliação já submetida anteriormente";
+        estadoAluno.data_submissao = localStorage.getItem(`${STORAGE_PREFIX}_data_sub`) || new Date().toISOString();
+        bloquearDefinitivamente(
+          "Avaliação Já Submetida",
+          "Já submeteste esta ficha anteriormente. As respostas estão bloqueadas para edição. Podes voltar a descarregar o teu ficheiro <strong>.json</strong> abaixo."
+        );
+        return;
+      }
+
+      lucide.createIcons();
+      iniciarTemporizador();
+    };
+  </script>
+</body>
+</html>
